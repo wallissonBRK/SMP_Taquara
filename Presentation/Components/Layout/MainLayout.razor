@@ -1,0 +1,19 @@
+﻿@inherits LayoutComponentBase
+@using Presentation.Components.Models;
+@using MatBlazor
+@inject LoginService LoginService
+
+<div class="page">
+    @if (LoginService.GetLogin().IsLoggingIn)
+    {
+        <div class="sidebar">
+            <NavMenu />
+        </div>
+    }
+    <main>
+        <article class="content px-4">
+            @Body
+            <MatPortalHost></MatPortalHost>
+        </article>
+    </main>
+</div>

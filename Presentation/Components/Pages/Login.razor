@@ -1,0 +1,94 @@
+﻿@page "/"
+
+@using Presentation.Components.Models;
+@using System.Net.Http;
+@using System.Text.Json;
+@using System.Text;
+@using Microsoft.Extensions.Configuration;
+@using MatBlazor
+@using Newtonsoft.Json;
+@inject NavigationManager Navigation
+@inject LoginService LoginService
+@inject IMatDialogService MatDialogService
+
+
+<h3 id="title">Login</h3>
+
+<div class="container-login">
+    <p>
+        <MatTextField @bind-Value="@username" Class="itemsLogin" Label="Usuário" Outlined="true"></MatTextField>
+    </p>
+    <p>
+        <MatTextField @bind-Value="@password" Class="itemsLogin" Label="Senha" Outlined="true"></MatTextField>
+    </p>
+</div>
+<div class="buttons">
+    <MatButton OnClick="@LoginClick" Raised="true">Entrar</MatButton>
+    <MatButton OnClick="@CancelarClick" Raised="true">Cancelar</MatButton>
+</div>
+
+@code {
+    string? username;
+    string? password;
+
+    private async Task LoginClick()
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
+            {
+                return;
+            }
+
+            Models.Login login = new Models.Login(username, password);
+
+            //var loginServiceUrl = Configuration["urlServices:LoginServiceUrl"];
+
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+            {
+                await MatDialogService.AlertAsync("Usuário ou senha inválidos");
+                return;
+            }
+
+            // Converter os dados de login para JSON
+            var jsonContent = new StringContent(System.Text.Json.JsonSerializer.Serialize(login), Encoding.UTF8, "application/json");
+
+            HttpClient client = new HttpClient();
+            var response = await client.PostAsync("https://localhost:3000/api/Usuario/login", jsonContent);
+            // Enviar a requisição POST
+
+
+            if (response.IsSuccessStatusCode)
+            {
+                // Lê o conteúdo da resposta
+                var responseContent = await response.Content.ReadAsStringAsync();
+
+                // Deserializa o conteúdo da resposta para extrair o token
+                var tokenResponse = JsonConvert.DeserializeObject<TokenResponse>(responseContent);
+                var token = tokenResponse.Token;
+
+                // Armazena o token JWT em SecureStorage ou outro local seguro
+                await SecureStorage.SetAsync("jwtToken", token);
+
+                LoginService.FazerLogin();
+                Navigation.NavigateTo("/home");
+                await MatDialogService.AlertAsync("Usuário logado com sucesso.");
+            }
+            else
+            {
+                // Falha no login
+                await MatDialogService.AlertAsync("Usuário ou senha inválidos");
+            }
+        }
+        catch (Exception e)
+        {
+
+        }
+
+    }
+
+    private void CancelarClick()
+    {
+        Navigation.NavigateTo("/home");
+    }
+}

@@ -1,0 +1,6 @@
+@Resinagem_HostAddress = http://localhost:5008
+
+GET {{Resinagem_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

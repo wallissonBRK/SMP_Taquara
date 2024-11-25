@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 
 namespace UsuarioLogin.Models;
@@ -13,7 +12,6 @@ namespace UsuarioLogin.Models;
 public partial class SmUsuario
 {
     [Key]
-    [JsonIgnore]
     [Column("SM_US_Id")]
     public int SmUsId { get; set; }
 
@@ -26,7 +24,7 @@ public partial class SmUsuario
     public string SmUsUserName { get; set; }
 
     [Column("SM_US_Senha")]
-    [StringLength(100)]
+    [StringLength(200)]
     public string SmUsSenha { get; set; }
 
     [Column("SM_US_PermissaoId")]

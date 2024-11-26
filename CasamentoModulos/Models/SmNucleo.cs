@@ -5,9 +5,33 @@ using System.Collections.Generic;
 
 namespace CasamentoModulos.Models;
 
+/// <summary>
+/// Tabela onde é armazenada as informações dos Nucleos produzidos na filial de Taquara.
+/// </summary>
 public partial class SmNucleo
 {
+    /// <summary>
+    /// Identificador unico para registro dos Nucleos.
+    /// </summary>
     public int SmNcId { get; set; }
 
+    /// <summary>
+    /// Número de Série SM único para os Nucleos, sendo os primeiros 6 digitos o número da OP, próximos 5 digitos sequencial e o último digito verificador.
+    /// </summary>
     public string SmNcNroSerie { get; set; }
+
+    /// <summary>
+    /// Número da estação onde foi produzido o Nucleo.
+    /// </summary>
+    public byte? SmNcEstacao { get; set; }
+
+    /// <summary>
+    /// Número da Matricula do usuario que produziu o Nucleo.
+    /// </summary>
+    public short? SmNcMatUsuario { get; set; }
+
+    /// <summary>
+    /// Data e hora que foi produzido o Nucleo.
+    /// </summary>
+    public DateTime? SmNcDataHora { get; set; }
 }

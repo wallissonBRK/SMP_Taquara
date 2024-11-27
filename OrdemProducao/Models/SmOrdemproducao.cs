@@ -6,38 +6,68 @@ using System.Collections.Generic;
 namespace OrdemProducao.Models;
 
 /// <summary>
-/// Tabela Ordem de Produção, irá receber as OP do Odin da MGE.
+/// Tabela onde são armazenadas as informações das Ordens de Produção, obtidas do sistema Odin referente à filial de Taquara.
 /// </summary>
 public partial class SmOrdemproducao
 {
+    /// <summary>
+    /// Identificador unico para registro das OPs.
+    /// </summary>
     public int SmOpId { get; set; }
 
+    /// <summary>
+    /// Número identificador das Ordens de Produção.
+    /// </summary>
     public string SmOpNumero { get; set; }
 
+    /// <summary>
+    /// Quantidade de produtos a serem produzidos referente a OP.
+    /// </summary>
     public short? SmOpQuantidade { get; set; }
 
-    public DateTime? SmOpData { get; set; }
+    /// <summary>
+    /// Data do registro da Ordem de Produção no Sistema Odin.
+    /// </summary>
+    public DateOnly? SmOpData { get; set; }
 
+    /// <summary>
+    /// Código de modelo de produtos da Star Measure.
+    /// </summary>
     public string SmOpCodModelo { get; set; }
 
     public ushort? SmOpFrequencia { get; set; }
 
+    /// <summary>
+    /// Valor da tensão aplicada no teste de cabo.
+    /// </summary>
     public ushort? SmOpTensaoAplicada { get; set; }
 
     public byte[] SmOpMarcaLaser { get; set; }
 
+    /// <summary>
+    /// Quantidade de produtos por caixa referente a OP.
+    /// </summary>
     public byte? SmOpQtdPorCaixa { get; set; }
 
+    /// <summary>
+    /// Quantidade de caixas por pallet referentes a OP.
+    /// </summary>
     public byte? SmOpCaixasPorPallet { get; set; }
 
     public string SmOpCodMaterial { get; set; }
 
     public bool? SmOpImpressao { get; set; }
 
+    /// <summary>
+    /// Número da Matricula do usuario que cadastrou a OP no SMP Taquara.
+    /// </summary>
     public short? SmOpMatUsuario { get; set; }
 
     public int? SmOpAgenteEntrega { get; set; }
 
+    /// <summary>
+    /// Status para marcar a OP finalizada, todos os lotes da OP precisam ter sido produzidos.
+    /// </summary>
     public bool? SmOpOpfinalizada { get; set; }
 
     public DateTime? SmOpDataHoraOf { get; set; }

@@ -6,7 +6,7 @@ public class UtilityService : IUtilityService
 {
     public int CalculaDV(string serialNumber, out bool valid)
     {
-        serialNumber = serialNumber.Substring(1);
+        serialNumber = serialNumber.Length == 12 ? serialNumber.Substring(1) : serialNumber;
 
         valid = true;
         byte[] ctDV = { 9, 1, 3, 7, 9, 1, 3, 7, 9, 1, 3 };

@@ -28,7 +28,7 @@ public partial class SmOrdemproducao
     /// <summary>
     /// Data do registro da Ordem de Produção no Sistema Odin.
     /// </summary>
-    public DateOnly? SmOpData { get; set; }
+    public DateTime? SmOpDataHora { get; set; }
 
     /// <summary>
     /// Código de modelo de produtos da Star Measure.

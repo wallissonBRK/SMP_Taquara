@@ -30,10 +30,15 @@ public class CreateCoreEndpoint : IEndpoint
             if (itemOdin == null)
                 return Results.BadRequest("Item não encontrado no Odin.");
 
-            var coreList = generateSerialNumber.GenerateSerialNumbers(model.NroOP, 'N', (int)itemOdin.QTD_PRODUZIR!, out generateSerialNumberError);
+            var serialNumbersList = generateSerialNumber.GenerateSerialNumbers(model.NroOP, 'N', (int)itemOdin.QTD_PRODUZIR!, out generateSerialNumberError);
 
             if (generateSerialNumberError)
                 return Results.BadRequest("Erro ao gerar números de série.");
+
+            var coreList = serialNumbersList.Select(sn => new SmNucleo
+            {
+                SmNcNroSerie = sn.NroSerie // Mapeia o NroSerie da classe genérica para o SmEpm
+            }).ToList();
 
             const int batchSize = 500; // Lote de inserções
             await using var transaction = await context.Database.BeginTransactionAsync();
@@ -60,5 +65,6 @@ public class CreateCoreEndpoint : IEndpoint
         .Produces<List<SmNucleo>>(201)
         .Produces(400)
         .WithSummary("Cria os Numeros de serie dos Nucleos.")
-        .WithDescription("Este endpoint cria os Numeros de serie dos Nucleos. Se o formato estiver incorreto, retorna 400.");
+        .WithDescription("Este endpoint cria os Numeros de serie dos Nucleos. Se o formato estiver incorreto, retorna 400.")
+        .RequireAuthorization();
 }

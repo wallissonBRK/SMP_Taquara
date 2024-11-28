@@ -11,20 +11,21 @@ public class GenerateSerialNumberService : IGenerateSerialNumberService
     {
         _utilityService = utilityService;
     }
-    public List<SmNucleo> GenerateSerialNumbers(string NroOP, char prefix, int quantity, out bool error)
+    public List<ProductModel> GenerateSerialNumbers(string NroOP, char prefix, int quantity, out bool error)
     {
         error = false;
         bool validSerialNumbers;
-        var serialNumbers = new List<SmNucleo>();
+        var serialNumbers = new List<ProductModel>();
         for (int i = 0; i < quantity; i++)
         {
-            var core = new SmNucleo();
-            core.SmNcNroSerie = $"{prefix}{NroOP.PadLeft(6, '0')}{i.ToString().PadLeft(5, '0')}";
-
-            var dv = _utilityService.CalculaDV(core.SmNcNroSerie, out validSerialNumbers);
+            var core = new ProductModel();
+            core.NroSerie = char.IsWhiteSpace(prefix)
+            ? $"{NroOP.PadLeft(6, '0')}{i.ToString().PadLeft(5, '0')}"
+            : $"{prefix}{NroOP.PadLeft(6, '0')}{i.ToString().PadLeft(5, '0')}";
+            var dv = _utilityService.CalculaDV(core.NroSerie, out validSerialNumbers);
 
             if (validSerialNumbers)
-                core.SmNcNroSerie += dv.ToString();
+                core.NroSerie += dv.ToString();
 
             else
             {

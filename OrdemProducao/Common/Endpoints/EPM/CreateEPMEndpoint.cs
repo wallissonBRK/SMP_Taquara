@@ -30,20 +30,25 @@ public class CreateEPMEndpoint : IEndpoint
             if (itemOdin == null)
                 return Results.BadRequest("Item não encontrado no Odin.");
 
-            var coreList = generateSerialNumber.GenerateSerialNumbers(model.NroOP, 'E', (int)itemOdin.QTD_PRODUZIR!, out generateSerialNumberError);
+            var serialNumbersList = generateSerialNumber.GenerateSerialNumbers(model.NroOP, 'E', (int)itemOdin.QTD_PRODUZIR!, out generateSerialNumberError);
 
             if (generateSerialNumberError)
                 return Results.BadRequest("Erro ao gerar números de série.");
+
+            var epmList = serialNumbersList.Select(sn => new SmEpm
+            {
+                SmEpmNroSerie = sn.NroSerie // Mapeia o NroSerie da classe genérica para o SmEpm
+            }).ToList();
 
             const int batchSize = 500; // Lote de inserções
             await using var transaction = await context.Database.BeginTransactionAsync();
 
             try
             {
-                for (int i = 0; i < coreList.Count; i += batchSize)
+                for (int i = 0; i < epmList.Count; i += batchSize)
                 {
-                    var batch = coreList.Skip(i).Take(batchSize).ToList();
-                    await context.SmNucleos.AddRangeAsync(batch);
+                    var batch = epmList.Skip(i).Take(batchSize).ToList();
+                    await context.SmEpms.AddRangeAsync(batch);
                     await context.SaveChangesAsync(); // Salva os registros do lote
                 }
 
@@ -60,5 +65,6 @@ public class CreateEPMEndpoint : IEndpoint
         .Produces<List<SmEpm>>(201)
         .Produces(400)
         .WithSummary("Cria os Numeros de serie dos EPMs.")
-        .WithDescription("Este endpoint cria os Numeros de serie dos EPMs. Se o formato estiver incorreto, retorna 400.");
+        .WithDescription("Este endpoint cria os Numeros de serie dos EPMs. Se o formato estiver incorreto, retorna 400.")
+        .RequireAuthorization();
 }

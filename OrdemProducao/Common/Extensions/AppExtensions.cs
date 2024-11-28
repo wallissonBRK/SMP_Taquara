@@ -1,4 +1,6 @@
-﻿namespace OrdemProducao.Common.Extensions;
+﻿using OrdemProducao.Services;
+
+namespace OrdemProducao.Common.Extensions;
 
 public static class AppExtensions
 {
@@ -7,7 +9,7 @@ public static class AppExtensions
         app.UseSwagger();
         app.UseSwaggerUI();
         //app.UseHttpsRedirection();
-        //app.UseMiddleware<LoggingMiddleware>();
+        app.UseMiddleware<LoggingMiddleware>();
         app.UseAuthentication();
         app.UseAuthorization();
 

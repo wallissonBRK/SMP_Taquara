@@ -63,23 +63,35 @@ public class OdinCommunicationService : IOdinCommunicationService
         if (dataSetItem.Tables.Count == 0 || dataSetItem.Tables[0].Rows.Count == 0)
             return null;
 
-        DataRow row = dataSetItem.Tables[0].Rows[0];
-
         OracleCommand commandItemDesc = new("SELECT DESCRICAO FROM ODIN_MGE.ITEM WHERE COD_ITEM = :COD_ITEM AND DESCRICAO LIKE '%' || :ItemName || '%'", connectionOdin);
-        commandItemDesc.Parameters.Add(new OracleParameter("COD_ITEM", row["COD_ITEM"].ToString()));
-        commandItemDesc.Parameters.Add(new OracleParameter("ItemName", itemName));
-        OracleDataAdapter adapterItemDesc = new(commandItemDesc);
-        DataSet dataSetItemDesc = new();
-        adapterItemDesc.Fill(dataSetItemDesc);
-        DataRow rowDesc = dataSetItemDesc.Tables[0].Rows[0];
+        ItemOdin itemOdin = new();
 
-        ItemOdin itemOdin = new()
+        foreach (DataRow row in dataSetItem.Tables[0].Rows)
         {
-            COD_ITEM = row["COD_ITEM"].ToString(),
-            QTD_PRODUZIR = (short?)Convert.ToDecimal(row["QTD_PRODUZIR"].ToString()),
-            LOTE = (short?)Convert.ToDecimal(row["LOTE"].ToString()),
-            DESCRICAO = rowDesc["DESCRICAO"].ToString()
-        };
+            // Limpa os parâmetros antes de adicionar novos
+            commandItemDesc.Parameters.Clear();
+
+            commandItemDesc.Parameters.Add(new OracleParameter("COD_ITEM", row["COD_ITEM"].ToString()));
+            commandItemDesc.Parameters.Add(new OracleParameter("ItemName", itemName));
+
+            OracleDataAdapter adapterItemDesc = new(commandItemDesc);
+            DataSet dataSetItemDesc = new();
+            adapterItemDesc.Fill(dataSetItemDesc);
+
+            if (dataSetItemDesc.Tables.Count == 0 || dataSetItemDesc.Tables[0].Rows.Count == 0)
+                continue;
+
+            else
+            {
+                DataRow rowDesc = dataSetItemDesc.Tables[0].Rows[0];
+
+                itemOdin.COD_ITEM = row["COD_ITEM"].ToString();
+                itemOdin.QTD_PRODUZIR = (short?)Convert.ToDecimal(row["QTD_PRODUZIR"].ToString());
+                itemOdin.LOTE = (short?)Convert.ToDecimal(row["LOTE"].ToString());
+                itemOdin.DESCRICAO = rowDesc["DESCRICAO"].ToString();
+                break;
+            }
+        }
 
         return itemOdin;
     }

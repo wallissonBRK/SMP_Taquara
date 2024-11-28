@@ -68,10 +68,13 @@
             return;
         }
 
-        var httpClient = new HttpClient();
+        HttpClientHandler handler = new HttpClientHandler();
+        handler.ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true;
+
+        HttpClient httpClient = new HttpClient(handler);
         httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
 
-        var response = await httpClient.PutAsync("https://localhost:3002/api/Produto", new StringContent(JsonConvert.SerializeObject(new CMModel
+        var response = await httpClient.PutAsync("https://192.168.25.77:3002/api/Produto", new StringContent(JsonConvert.SerializeObject(new CMModel
         {
             nroSerieProduto = NroSerieProduto,
             nroSerieCabo = NroSerieCabo,

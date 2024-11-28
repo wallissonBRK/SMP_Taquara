@@ -26,7 +26,7 @@
     <p class="buttons">
         <MatButton OnClick="@PesquisarRE" Class="btnRE" Raised="true" Disabled="@(!btnPesquisarREState)">Pesquisar</MatButton>
         <MatButton OnClick="@CadastrarRE" Class="btnRE" Raised="true" Disabled="@(!btnCadastrarREState)">Cadastrar</MatButton>
-        <MatButton OnClick="@SalvarRE" Class="btnRE" Raised="true" Disabled="@(!btnSalvarREState)">Salvar</MatButton>
+        <MatButton OnClick="@SalvarRE" Class="btnRE" Raised="true" Disabled="@(!btnSalvarREState)">Casar</MatButton>
         <MatButton OnClick="@CancelarRE" Class="btnRE" Raised="true">Cancelar</MatButton>
     </p>
 </div>
@@ -61,10 +61,13 @@
         NroOP = NroOP.PadLeft(6, '0');
         int QuantidadeRestante = 0;
 
-        var httpClient = new HttpClient();
+        HttpClientHandler handler = new HttpClientHandler();
+        handler.ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true;
+
+        HttpClient httpClient = new HttpClient(handler);
         httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
 
-        var response = await httpClient.GetAsync($"https://localhost:3003/api/Resinagem/OP?nroOP={NroOP}");
+        var response = await httpClient.GetAsync($"https://192.168.25.77:3003/api/Resinagem/OP?nroOP={NroOP}");
 
         if (response.IsSuccessStatusCode)
         {
@@ -112,10 +115,13 @@
             return;
         }
 
-        var httpClient = new HttpClient();
+        HttpClientHandler handler = new HttpClientHandler();
+        handler.ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true;
+
+        HttpClient httpClient = new HttpClient(handler);
         httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
 
-        var responseUpdate = await httpClient.PostAsync("https://localhost:3003/api/Resinagem/additional/", new StringContent(JsonConvert.SerializeObject(new AddResinModel
+        var responseUpdate = await httpClient.PostAsync("https://192.168.25.77:3003/api/Resinagem/additional/", new StringContent(JsonConvert.SerializeObject(new AddResinModel
             {
                 NumeroOP = NroOP,
                 Quantidade = QtdResina
@@ -130,7 +136,7 @@
         }
         else if (errorMessageUpdate == "OP não cadastrada.")
         {
-            var responseAdd = await httpClient.PostAsync("https://localhost:3003/api/Resinagem", new StringContent(JsonConvert.SerializeObject(new AddResinModel
+            var responseAdd = await httpClient.PostAsync("https://192.168.25.77:3003/api/Resinagem", new StringContent(JsonConvert.SerializeObject(new AddResinModel
                 {
                     NumeroOP = NroOP,
                     Quantidade = QtdResina
@@ -186,10 +192,13 @@
             return;
         }
 
-        var httpClient = new HttpClient();
+        HttpClientHandler handler = new HttpClientHandler();
+        handler.ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true;
+
+        HttpClient httpClient = new HttpClient(handler);
         httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
 
-        var response = await httpClient.PutAsync("https://localhost:3003/api/Resinagem", new StringContent(JsonConvert.SerializeObject(new UpdateResinModel
+        var response = await httpClient.PutAsync("https://192.168.25.77:3003/api/Resinagem", new StringContent(JsonConvert.SerializeObject(new UpdateResinModel
             {
                 NumeroOP = NroOP,
                 NumeroSerieProduto = NroSerieProduto

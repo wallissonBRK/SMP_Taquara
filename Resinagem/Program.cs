@@ -1,62 +1,17 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Server.Kestrel.Core;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
-using Resinagem.Models;
-using Resinagem.Repositories;
-using System.Net;
-using System.Text;
+using Resinagem.Common.Extensions;
+using UsuarioLogin.Common.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
+builder
+    .AddArchitectures()
+    .AddServices()
+    .AddToken()
+    .UseSerilog();
 
-// Add services to the container.
-
-builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-builder.Services.AddScoped<IProdutoRepository, ProdutoRepository>();
-builder.Services.AddScoped<IResinagemRepository, ResinagemRepository>();
-
-var connetionString = builder.Configuration.GetConnectionString("DefaultConnection");
-
-builder.Services.AddDbContext<ResinagemContext>(options => options.UseMySql(
-    connetionString, ServerVersion.AutoDetect(connetionString))
-);
-
-var secretKey = builder.Configuration["TokenJWT:Secret"];
-
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = false,
-            ValidateAudience = false,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey)),
-        };
-    });
-
-builder.Services.Configure<KestrelServerOptions>(options =>
-{
-    options.Listen(IPAddress.Any, 8081, listenOptions =>
-    {
-        listenOptions.UseHttps("/app/localhost.pfx", "#Star2024#");
-    });
-});
 
 var app = builder.Build();
 
-app.UseSwagger();
-app.UseSwaggerUI();
-
-app.UseHttpsRedirection();
-
-app.UseAuthentication();
-app.UseAuthorization();
-
-app.MapControllers();
+app.UseArchitectures();
+app.MapEndpoints();
 
 app.Run();

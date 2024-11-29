@@ -1,8 +1,7 @@
 ﻿{
    "CodeGenerationMode": 4,
-   "ContextClassName": "ResinagemContext",
+   "ContextClassName": "AppDbContext",
    "ContextNamespace": null,
-   "DefaultDacpacSchema": null,
    "FilterSchemas": false,
    "IncludeConnectionString": false,
    "ModelNamespace": null,
@@ -20,12 +19,13 @@
          "ObjectType": 0
       },
       {
-         "Name": "sm_resinagem",
+         "Name": "sm_transformadores",
          "ObjectType": 0
       }
    ],
-   "UiHint": "SMP_Taquara",
+   "UiHint": null,
    "UncountableWords": null,
+   "UseAsyncStoredProcedureCalls": true,
    "UseBoolPropertiesWithoutDefaultSql": false,
    "UseDatabaseNames": false,
    "UseDateOnlyTimeOnly": true,

@@ -3,7 +3,7 @@ using CasamentoModulos.Commom;
 using CasamentoModulos.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace CasamentoModulos.Endpoints.Product;
+namespace CasamentoModulos.Commom.Endpoints.Product;
 
 public class MatchingProductEndpoint : IEndpoint
 {

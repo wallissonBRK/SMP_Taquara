@@ -3,7 +3,7 @@ using CasamentoModulos.Commom.ViewModels;
 using CasamentoModulos.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace CasamentoModulos.Endpoints.Trafo;
+namespace CasamentoModulos.Commom.Endpoints.Trafo;
 
 public class MatchingTrafoEndpoint : IEndpoint
 {

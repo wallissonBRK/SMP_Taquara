@@ -1,6 +1,6 @@
-﻿using CasamentoModulos.Endpoints.EPM;
-using CasamentoModulos.Endpoints.Product;
-using CasamentoModulos.Endpoints.Trafo;
+﻿using CasamentoModulos.Commom.Endpoints.EPM;
+using CasamentoModulos.Commom.Endpoints.Product;
+using CasamentoModulos.Commom.Endpoints.Trafo;
 
 namespace CasamentoModulos.Commom.Extensions;
 

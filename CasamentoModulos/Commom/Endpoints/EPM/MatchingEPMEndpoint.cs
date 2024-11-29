@@ -3,7 +3,7 @@ using CasamentoModulos.Commom;
 using CasamentoModulos.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace CasamentoModulos.Endpoints.EPM;
+namespace CasamentoModulos.Commom.Endpoints.EPM;
 
 public class MatchingEPMEndPoint : IEndpoint
 {

@@ -1,7 +1,7 @@
 ﻿using Blazorise;
-using MatBlazor;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using MudBlazor.Services;
 using Presentation.Components.Models;
 using System.Reflection;
 
@@ -21,7 +21,7 @@ namespace Presentation
                 });
             
             builder.Services.AddMauiBlazorWebView();
-            builder.Services.AddMatBlazor();
+            builder.Services.AddMudServices();
             builder.Services.AddScoped<LoginService>();
 
 

@@ -92,10 +92,14 @@
         string jsonString = System.Text.Json.JsonSerializer.Serialize(op);
         var jsonContent = new StringContent(jsonString, Encoding.UTF8, "application/json");
 
-        var httpClient = new HttpClient();
+        HttpClientHandler handler = new HttpClientHandler();
+        handler.ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true;
+
+        HttpClient httpClient = new HttpClient(handler);
+
         httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
 
-        var response = await httpClient.PostAsync("https://localhost:3001/api/OrdemProducao/OP", jsonContent);
+        var response = await httpClient.PostAsync("https://192.168.25.77:3001/api/OrdemProducao/OP", jsonContent);
 
         if (response.IsSuccessStatusCode)
         {
@@ -121,8 +125,11 @@
             return;
         }
 
-        HttpClient client = new HttpClient();
-        string url = $"https://localhost:3001/api/OrdemProducao/OP?NroOP={NroOP}";
+        HttpClientHandler handler = new HttpClientHandler();
+        handler.ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true;
+
+        HttpClient client = new HttpClient(handler);
+        string url = $"https://192.168.25.77:3001/api/OrdemProducao/OP?NroOP={NroOP}";
         HttpResponseMessage response = await client.GetAsync(url);
 
         if (response.IsSuccessStatusCode)

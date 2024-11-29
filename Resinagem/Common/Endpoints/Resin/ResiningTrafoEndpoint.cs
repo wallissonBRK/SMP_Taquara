@@ -20,7 +20,7 @@ public class ResiningTrafoEndpoint : IEndpoint
             if (!(bool)smProduct.SmPdCasModulo!)
                 return Results.NotFound(new { Message = "Produto não realizou o Casamento de Modulos." });
 
-            var product = model.MapTo();
+            var product = model.MapTo(smProduct);
 
             if (!model.IsValid)
                 return Results.BadRequest(model.Notifications);

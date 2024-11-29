@@ -1,32 +1,16 @@
-using Microsoft.EntityFrameworkCore;
-using PrinterService.Models;
-using PrinterService.Service;
+using PrinterService.Common.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
+builder
+    .AddArchitectures()
+    .AddServices()
+    .AddToken()
+    .UseSerilog();
 
-// Add services to the container.
-
-builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-builder.Services.AddScoped<PrintService>();
-
-var connetionString = builder.Configuration.GetConnectionString("DefaultConnection");
-
-builder.Services.AddDbContext<ProdutosContext>(options => options.UseMySql(
-    connetionString, ServerVersion.AutoDetect(connetionString))
-);
 
 var app = builder.Build();
 
-app.UseSwagger();
-app.UseSwaggerUI();
-
-app.UseHttpsRedirection();
-
-app.UseAuthorization();
-
-app.MapControllers();
+app.UseArchitectures();
+app.MapEndpoints();
 
 app.Run();

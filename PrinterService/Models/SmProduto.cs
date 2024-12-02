@@ -5,59 +5,65 @@ using System.Collections.Generic;
 
 namespace PrinterService.Models;
 
+/// <summary>
+/// Tabela onde é armazenada as informações dos Cabos produzidos na filial de Taquara, o Cabo inicia como o Produto e será construído o produto final. 
+/// </summary>
 public partial class SmProduto
 {
+    /// <summary>
+    /// Identificador unico para registro dos Cabos.
+    /// </summary>
     public int SmPdId { get; set; }
 
+    /// <summary>
+    /// Número de Série SM único para os Cabos, sendo os primeiros 6 digitos o número da OP, próximos 5 digitos sequencial e o último digito verificador.
+    /// </summary>
     public string SmPdNroSerie { get; set; }
 
+    /// <summary>
+    /// Número identificador de um Lote que o Cabo pertence.
+    /// </summary>
     public short? SmPdNroLote { get; set; }
 
     public bool? SmPdImpressao { get; set; }
 
-    public byte? SmPdStsTenAplicada { get; set; }
+    /// <summary>
+    /// Número de série SM do Nucleo onde será feito o casamento entre o Cabo e Nucleo.
+    /// </summary>
+    public string SmPdNroEpm { get; set; }
 
-    public string SmPdNroModulo1 { get; set; }
-
-    public string SmPdNroModulo2 { get; set; }
-
-    public string SmPdNroModulo3 { get; set; }
-
+    /// <summary>
+    /// Status que informa se o Casamento de Modulos foi feito, 1 para casamento de modulos realizado e 0 para casamento de modulos não realizado.
+    /// </summary>
     public bool? SmPdCasModulo { get; set; }
 
+    /// <summary>
+    /// Data e hora que foi realizado o Casamento de Modulos.
+    /// </summary>
     public DateTime? SmPdDataHoraCm { get; set; }
 
+    /// <summary>
+    /// Matricula do usuario que realizou o Casamento de Modulos.
+    /// </summary>
     public short? SmPdMatUsuarioCm { get; set; }
 
+    /// <summary>
+    /// Status para marcar o progresso da etapa de Resinagem, 3 para produtos a serem resinados e 10 para produtos já resinados.
+    /// </summary>
     public byte? SmPdStsResina { get; set; }
 
-    public DateTime? SmPdDataHoraReina { get; set; }
+    /// <summary>
+    /// Data e hora que foi realizado a Resinagem no produto.
+    /// </summary>
+    public DateTime? SmPdDataHoraResina { get; set; }
 
+    /// <summary>
+    /// Matricula do usuario que realizou a Resinagem no produto.
+    /// </summary>
     public short? SmPdMatUsuarioResina { get; set; }
 
-    public byte? SmPdStsEpm { get; set; }
-
-    public DateTime? SmPdDataHoraEpm { get; set; }
-
-    public short? SmPdMatUsuarioEpm { get; set; }
-
-    public byte? SmPdStsMarcaLaser { get; set; }
-
-    public byte? SmPdStsBurnIn { get; set; }
-
-    public byte? SmPdStsSmlab { get; set; }
-
-    public bool? SmPdInspFinalOk { get; set; }
-
-    public DateTime? SmPdDataHoraIf { get; set; }
-
-    public short? SmPdMatUsuarioIf { get; set; }
-
-    public byte? SmPdStsEmbalagem { get; set; }
-
-    public short? SmPdCaixaEmbalagem { get; set; }
-
-    public DateTime? SmPdDataHoraEmbalagem { get; set; }
-
-    public short? SmPdMatUsuarioEmbalagem { get; set; }
+    /// <summary>
+    /// Status para marcar o progresso do teste de Tensão Aplicada, 3 para produtos a serem testados e 10 para produtos aprovados.
+    /// </summary>
+    public byte? SmPdStsTenAplicada { get; set; }
 }

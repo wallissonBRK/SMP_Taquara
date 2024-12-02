@@ -1,4 +1,5 @@
 ﻿using PrinterService.Common.Endpoints.Printer;
+using PrinterService.Common.Endpoints.Printer.Core;
 
 namespace PrinterService.Common.Extensions;
 
@@ -19,7 +20,7 @@ public static class EndpointExtensions
         endpoints.MapGroup("/v1/printer")
             .WithTags("Printer")
             //.RequireAuthorization()
-            .MapEndpoint<PrintQRCodeEndpoint>();
+            .MapEndpoint<CorePrintQRCodeEndpoint>();
 
     }
 

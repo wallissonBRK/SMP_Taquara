@@ -2,5 +2,5 @@
 
 public interface IZPLPrinterService
 {
-    Task PrintQRCodeAsync(string printerName, string nroSerie);
+    Task<bool> PrintQRCodeAsync(string printerName, List<Object> serialNumbers);
 }

@@ -1,19 +1,30 @@
 ﻿@inherits LayoutComponentBase
-@using Presentation.Components.Models;
-@using MatBlazor
-@inject LoginService LoginService
+@using MudBlazor
+@inject IAuthService authService
 
-<div class="page">
-    @if (LoginService.GetLogin().IsLoggingIn)
-    {
-        <div class="sidebar">
-            <NavMenu />
-        </div>
-    }
-    <main>
-        <article class="content px-4">
-            @Body
-            <MatPortalHost></MatPortalHost>
-        </article>
-    </main>
-</div>
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+
+<MudLayout>
+    <MudAppBar>
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Style="@($"color:{Colors.Shades.White};")" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
+        <MudText>Licença de Software - Star Measure</MudText>
+        <MudImage Src="Images/ImagemSM2.png"
+                  Alt="Logo Star Measure"
+                  Elevation="25"
+                  Class="rounded-lg header-logo"
+                  Style="width: 30vh; height: auto; position: absolute; right: 0; object-fit: contain;" />
+    </MudAppBar>
+    <MudDrawer @bind-Open="@_drawerOpen">
+        <NavMenu />
+    </MudDrawer>
+</MudLayout>
+
+
+<MudMainContent>
+    <MudContainer MaxWidth="MaxWidth.Medium" Class="align-center" Style="min-height: 100vh;">
+        @Body
+    </MudContainer>
+</MudMainContent>

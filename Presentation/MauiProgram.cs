@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using MudBlazor.Services;
 using Presentation.Components.Models;
+using Presentation.Services;
 using System.Reflection;
 
 
@@ -19,11 +20,12 @@ namespace Presentation
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 });
-            
-            builder.Services.AddMauiBlazorWebView();
-            builder.Services.AddMudServices();
-            builder.Services.AddScoped<LoginService>();
 
+
+            builder.Services.AddMauiBlazorWebView();
+
+            builder.Services.AddMudServices();
+            builder.Services.AddScoped<AuthService>();
 
 #if DEBUG
             builder.Services.AddBlazorWebViewDeveloperTools();

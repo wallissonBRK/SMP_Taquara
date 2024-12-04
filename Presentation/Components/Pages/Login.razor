@@ -1,94 +1,53 @@
 ﻿@page "/"
+@using MudBlazor
+@using Presentation.Components.Models
+@using Presentation.Services
 
-@using Presentation.Components.Models;
-@using System.Net;
-@using System.Net.Http;
-@using System.Text.Json;
-@using System.Text;
-@using Microsoft.Extensions.Configuration;
-@using MatBlazor
-@using Newtonsoft.Json;
-@using System.Security.Cryptography.X509Certificates;
+@inject IDialogService DialogService
 @inject NavigationManager Navigation
-@inject LoginService LoginService
-@inject IMatDialogService MatDialogService
+@inject IAuthService authService
 
 
-<h3 id="title">Login</h3>
-
-<div class="container-login">
-    <p>
-        <MatTextField @bind-Value="@username" Class="itemsLogin" Label="Usuário" Outlined="true"></MatTextField>
-    </p>
-    <p>
-        <MatTextField @bind-Value="@password" Class="itemsLogin" Label="Senha" Outlined="true" Type="password"></MatTextField>
-    </p>
-</div>
-<div class="buttons">
-    <MatButton OnClick="@LoginClick" Raised="true">Entrar</MatButton>
-    <MatButton OnClick="@CancelarClick" Raised="true">Cancelar</MatButton>
-</div>
+<MudGrid Class="d-flex justify-center align-center" Style="height: 50vh;">
+    <MudItem xs="12" sm="7">
+        <MudCard>
+            <MudCardContent>
+                <MudInputLabel Variant="Variant.Text" Class="centered-label" Style="font: bold">Login</MudInputLabel>
+                <MudTextField @bind-Value="Username" Label="Username" Variant="Variant.Outlined" Margin="Margin.Dense" AutoFocus="true"></MudTextField>
+                <MudTextField @bind-Value="Password" Label="Password" Variant="Variant.Outlined" InputType="@PasswordInput" Adornment="Adornment.End" AdornmentIcon="@PasswordInputIcon" AdornmentAriaLabel="Show Password" />
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@LoginClick">Entrar</MudButton>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+</MudGrid>
 
 @code {
-    string? username;
-    string? password;
+    public string Username { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+
+    bool isShow;
+    InputType PasswordInput = InputType.Password;
+    string PasswordInputIcon = Icons.Material.Filled.VisibilityOff;
+
+    private bool isUserLoggedIn;
 
     private async Task LoginClick()
     {
-        try
+        var login = new LoginDto
+            {
+                Usuario = Username,
+                Senha = Password
+            };
+
+        var loginResponse = await authService.LoginAsync(login);
+
+        if (loginResponse.Success)
         {
-            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
-            {
-                return;
-            }
-
-            Models.Login login = new Models.Login(username, password);
-
-            //var loginServiceUrl = Configuration["urlServices:LoginServiceUrl"];
-
-            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
-            {
-                await MatDialogService.AlertAsync("Usuário ou senha inválidos");
-                return;
-            }
-
-            // Converter os dados de login para JSON
-            var jsonContent = new StringContent(System.Text.Json.JsonSerializer.Serialize(login), Encoding.UTF8, "application/json");
-
-            HttpClientHandler handler = new HttpClientHandler();
-            handler.ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true;
-
-            HttpClient client = new HttpClient(handler);
-
-            var response = await client.PostAsync("https://192.168.25.77:3000/api/Usuario/login", jsonContent);
-            // Enviar a requisição POST
-
-
-            if (response.IsSuccessStatusCode)
-            {
-                // Lê o conteúdo da resposta
-                var responseContent = await response.Content.ReadAsStringAsync();
-
-                // Deserializa o conteúdo da resposta para extrair o token
-                var tokenResponse = JsonConvert.DeserializeObject<TokenResponse>(responseContent);
-                var token = tokenResponse.Token;
-
-                // Armazena o token JWT em SecureStorage ou outro local seguro
-                await SecureStorage.SetAsync("jwtToken", token);
-
-                LoginService.FazerLogin();
-                Navigation.NavigateTo("/home");
-                await MatDialogService.AlertAsync("Usuário logado com sucesso.");
-            }
-            else
-            {
-                // Falha no login
-                await MatDialogService.AlertAsync("Usuário ou senha inválidos");
-            }
+            Navigation.NavigateTo("/home");
         }
-        catch (Exception e)
+        else
         {
-
+            // falha no login
         }
 
     }

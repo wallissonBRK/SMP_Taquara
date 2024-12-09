@@ -1,63 +1,87 @@
-﻿using Blazorise.Extensions;
-using Newtonsoft.Json;
-using Presentation.Components.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using Presentation.Models;
 using System.Net.Http.Json;
-using System.Text;
-using System.Threading.Tasks;
-using static System.Net.WebRequestMethods;
+using System.Text.Json;
 
 namespace Presentation.Services;
 
 public class AuthService : IAuthService
 {
-    private readonly HttpClient _http;
+    public event Action? AuthenticationStateChanged;
 
-    public AuthService(HttpClient http)
-    {
-        _http = http;
-    }
+    private readonly HttpClient _httpClient;
+    private const string ApiLoginEndpoint = "http://localhost:5043";
+    private const string TokenKey = "jwt_token";
 
-    public Task<bool> IsAuthenticatedAsync()
+    public AuthService(HttpClient httpClient)
     {
-        throw new NotImplementedException();
+        _httpClient = httpClient;
     }
 
     public async Task<LoginResponse> LoginAsync(LoginDto login)
     {
-        var response = await _http.PostAsJsonAsync("http://localhost:5043/v1/login", login);
-
-        if (!response.IsSuccessStatusCode)
+        var loginResponseDto = new LoginResponse();
+        try
         {
-            return new LoginResponse
+            var response = await _httpClient.PostAsJsonAsync(ApiLoginEndpoint + "/v1/login", login);
+
+            if (response.IsSuccessStatusCode)
             {
-                Success = false,
-                Message = "Falha no login. Verifique suas credenciais."
-            };
+                var responseContent = await response.Content.ReadAsStringAsync();
+                var loginResponse = JsonSerializer.Deserialize<LoginResponse>(responseContent);
+
+                if (loginResponse?.Token != null)
+                {
+                    await SecureStorage.Default.SetAsync(TokenKey, loginResponse.Token);
+                    loginResponseDto.Success = true;
+                    loginResponseDto.Token = loginResponse.Token;
+                    return loginResponseDto;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erro durante o login: {ex.Message}");
         }
 
-        var content = await response.Content.ReadAsStringAsync();
-        var loginResponse = JsonConvert.DeserializeObject<LoginResponse>(content);
-
-        if (!string.IsNullOrEmpty(loginResponse!.Token))
-            await SecureStorage.Default.SetAsync("jwt_token", loginResponse.Token);
-        
-        else
-            return new LoginResponse { Success = false, Message = "Falha no login. Verifique suas credenciais." };
-        
-
-        return new LoginResponse { Success = true, Token = loginResponse.Token };
+        return loginResponseDto;
     }
 
-    public async Task<string?> GetTokenAsync()
+    public async Task<string> GetTokenAsync()
     {
-        return await SecureStorage.Default.GetAsync("jwt_token");
+        return await SecureStorage.Default.GetAsync(TokenKey) ?? string.Empty;
     }
 
     public void LogoutAsync()
     {
-        SecureStorage.Default.Remove("jwt_token");
+        SecureStorage.Default.Remove(TokenKey);
+    }
+
+    public async Task<bool> ValidationToken(string token)
+    {
+        if (string.IsNullOrWhiteSpace(token))
+            return false;
+
+        try
+        {
+            // Configura o cabeçalho de autenticação com o token
+            _httpClient.DefaultRequestHeaders.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+
+            // Envia uma requisição GET para o endpoint de validação
+            var response = await _httpClient.GetAsync(ApiLoginEndpoint + "/");
+
+            // Retorna true se o status da resposta for 200 (OK)
+            return response.IsSuccessStatusCode;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erro ao validar o token: {ex.Message}");
+            return false;
+        }
+    }
+    public async Task<bool> IsUserAuthenticated()
+    {
+        var token = await GetTokenAsync();
+        return await ValidationToken(token);
     }
 }

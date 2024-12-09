@@ -1,11 +1,14 @@
-﻿using Presentation.Components.Models;
+﻿using Presentation.Models;
 
 namespace Presentation.Services;
 
-public interface IAuthService
+internal interface IAuthService
 {
     Task<LoginResponse> LoginAsync(LoginDto login);
+    Task<string> GetTokenAsync();
     void LogoutAsync();
-    Task<bool> IsAuthenticatedAsync();
-    Task<string?> GetTokenAsync();
+    Task<bool> ValidationToken(string token);
+    Task<bool> IsUserAuthenticated();
+
+    public event Action? AuthenticationStateChanged;
 }

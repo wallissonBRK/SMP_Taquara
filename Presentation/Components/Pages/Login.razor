@@ -1,25 +1,30 @@
 ﻿@page "/"
-@using MudBlazor
-@using Presentation.Components.Models
+@using Presentation.Components.Pages.Dialogs
+@using Presentation.Models
 @using Presentation.Services
-
+@inject IAuthService authService
 @inject IDialogService DialogService
 @inject NavigationManager Navigation
-@inject IAuthService authService
 
-
-<MudGrid Class="d-flex justify-center align-center" Style="height: 50vh;">
-    <MudItem xs="12" sm="7">
-        <MudCard>
-            <MudCardContent>
-                <MudInputLabel Variant="Variant.Text" Class="centered-label" Style="font: bold">Login</MudInputLabel>
-                <MudTextField @bind-Value="Username" Label="Username" Variant="Variant.Outlined" Margin="Margin.Dense" AutoFocus="true"></MudTextField>
-                <MudTextField @bind-Value="Password" Label="Password" Variant="Variant.Outlined" InputType="@PasswordInput" Adornment="Adornment.End" AdornmentIcon="@PasswordInputIcon" AdornmentAriaLabel="Show Password" />
-                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@LoginClick">Entrar</MudButton>
-            </MudCardContent>
-        </MudCard>
-    </MudItem>
-</MudGrid>
+@if (!isUserLoggedIn)
+{
+    <MudGrid Class="d-flex justify-center align-center" Style="height: 50vh;">
+        <MudItem xs="12" sm="7">
+            <MudCard>
+                <MudCardContent>
+                    <MudInputLabel Variant="Variant.Text" Class="centered-label" Style="font: bold">Login</MudInputLabel>
+                    <MudTextField @bind-Value="Username" Label="Username" Variant="Variant.Outlined" Margin="Margin.Dense" AutoFocus="true"></MudTextField>
+                    <MudTextField @bind-Value="Password" Label="Password" Variant="Variant.Outlined" InputType="@PasswordInput" Adornment="Adornment.End" AdornmentIcon="@PasswordInputIcon" OnAdornmentClick="ButtonTestclick" AdornmentAriaLabel="Show Password" />
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@LoginClick">Entrar</MudButton>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+    </MudGrid>
+}
+else
+{
+    Navigation.NavigateTo("/home");
+}
 
 @code {
     public string Username { get; set; } = string.Empty;
@@ -31,29 +36,85 @@
 
     private bool isUserLoggedIn;
 
-    private async Task LoginClick()
+    void ButtonTestclick()
     {
-        var login = new LoginDto
-            {
-                Usuario = Username,
-                Senha = Password
-            };
-
-        var loginResponse = await authService.LoginAsync(login);
-
-        if (loginResponse.Success)
+        @if (isShow)
         {
-            Navigation.NavigateTo("/home");
+            isShow = false;
+            PasswordInputIcon = Icons.Material.Filled.VisibilityOff;
+            PasswordInput = InputType.Password;
         }
         else
         {
-            // falha no login
+            isShow = true;
+            PasswordInputIcon = Icons.Material.Filled.Visibility;
+            PasswordInput = InputType.Text;
         }
-
     }
 
-    private void CancelarClick()
+    protected override async Task OnInitializedAsync()
     {
-        Navigation.NavigateTo("/home");
+        authService.AuthenticationStateChanged += OnAuthenticationStateChanged;
+        isUserLoggedIn = await authService.IsUserAuthenticated();
+    }
+
+    private async void OnAuthenticationStateChanged()
+    {
+        isUserLoggedIn = await authService.IsUserAuthenticated();
+        StateHasChanged(); // Atualiza o componente
+    }
+
+    public void Dispose()
+    {
+        authService.AuthenticationStateChanged -= OnAuthenticationStateChanged;
+    }
+
+    private async Task LoginClick()
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(Username) || string.IsNullOrEmpty(Password))
+            {
+                DialogService.Show<SimpleDialog>("Usuário ou senha inválidos", new DialogOptions
+                    {
+                        BackdropClick = false,
+                        CloseOnEscapeKey = true
+                    });
+                return;
+            }
+
+            var login = new LoginDto()
+                {
+                    Usuario = Username,
+                    Senha = Password
+                };
+
+            var response = await authService.LoginAsync(login);
+
+            if (response.Success)
+            {
+                Navigation.NavigateTo("/home");
+                DialogService.Show<SimpleDialog>("Login Realizado com sucesso!", new DialogOptions
+                    {
+                        CloseOnEscapeKey = true
+                    });
+            }
+            else
+            {
+                DialogService.Show<SimpleDialog>("Erro no login: " + response.Message, new DialogOptions
+                    {
+                        BackdropClick = false,
+                        CloseOnEscapeKey = true
+                    });
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            DialogService.Show<SimpleDialog>("Erro no login: " + ex.Message, new DialogOptions
+                {
+                    BackdropClick = false,
+                    CloseOnEscapeKey = true
+                });
+        }
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace Presentation.Components.Models;
+﻿namespace Presentation.Models;
 
 public class LoginDto
 {

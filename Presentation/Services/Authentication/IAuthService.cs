@@ -1,6 +1,6 @@
 ﻿using Presentation.Models;
 
-namespace Presentation.Services;
+namespace Presentation.Services.Authentication;
 
 internal interface IAuthService
 {

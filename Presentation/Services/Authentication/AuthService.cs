@@ -2,7 +2,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 
-namespace Presentation.Services;
+namespace Presentation.Services.Authentication;
 
 public class AuthService : IAuthService
 {

@@ -22,5 +22,4 @@ RUN dotnet publish "./OrdemProducao.csproj" -c $BUILD_CONFIGURATION -o /app/publ
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-COPY ../localhost.pfx /app/localhost.pfx
 ENTRYPOINT ["dotnet", "OrdemProducao.dll"]

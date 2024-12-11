@@ -1,0 +1,174 @@
+﻿@page "/OP"
+@using FluentValidation
+@using Presentation.Models
+@using Presentation.Services.ProductionOrder
+@inject IOPRequestService _opRequestService
+
+<MudCard>
+    <MudForm Model="@model" @ref="@form" Validation="@(orderValidator.ValidateValue)" ValidationDelay="0">
+        <MudCardContent>
+                <MudTextField @bind-Value="model.Numero"                              
+                              For="@(() => model.Numero)"
+                              Immediate="true"
+                              Label="Numero da OP" />
+                
+                <MudStack Row Class="justify-space-between mud-width-full mt-3">
+                            <MudStack Style="width: 100%">
+                                <MudSelect @bind-Value="model.NomeProduto"
+                                           For="@(() => model.NomeProduto)"
+                                           Variant="Variant.Text"
+                                           Label="Selecione o Produto">
+                                    @foreach (var name in _productsNames)
+                                    {
+                                        <MudSelectItem Value="name">
+                                            @name
+                                        </MudSelectItem>
+                                    }
+                                </MudSelect>
+                            </MudStack>
+                </MudStack>
+
+                <MudTextField @bind-Value="model.Frequencia"
+                              For="@(() => model.Frequencia)"
+                              Immediate="true"
+                              Label="Frequencia" />
+
+                <MudTextField @bind-Value="model.QuantPorCaixa"
+                              For="@(() => model.QuantPorCaixa)"
+                              Immediate="true"
+                              Label="Quantidade Por Caixa" />
+
+                <MudTextField @bind-Value="model.QuantPorPallet"
+                              For="@(() => model.QuantPorPallet)"
+                              Immediate="true"
+                              Label="Quantidade Por Pallet" />
+
+        </MudCardContent>
+    </MudForm>
+    <MudCardActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="ml-auto" OnClick="@(async () => await Submit())">Order</MudButton>
+    </MudCardActions>
+</MudCard>
+@code {
+    [Inject] ISnackbar Snackbar { get; set; }
+
+    MudForm form;
+
+    OrderModelFluentValidator orderValidator = new OrderModelFluentValidator();
+
+    OrderModel model = new()
+    {
+        Numero = string.Empty,
+        NomeProduto = string.Empty,
+        Frequencia = 0,
+        QuantPorCaixa = 0,
+        QuantPorPallet = 0
+    };
+
+    private string[] _productsNames =
+    {
+        "NUCLEO", "TRANSFORMADOR", "EPM"
+    };
+
+    private async Task Submit()
+    {
+        await form.Validate();
+
+        if (model.NomeProduto == "NUCLEO")
+        {
+            var core = await _opRequestService.CreateOPCore(model.Numero.PadLeft(6, '0'));
+
+            if (!core)
+            {
+                ClearForm();
+                Snackbar.Add("Erro ao criar OP NUCLEO");
+            }
+            else
+                Snackbar.Add("NUCLEO Cadastrado com sucesso!");
+        }
+
+        if (model.NomeProduto == "TRANSFORMADOR")
+        {
+            var trafo = await _opRequestService.CreateOPTrafo(model.Numero.PadLeft(6, '0'));
+
+            if (!trafo)
+            {
+                ClearForm();
+                Snackbar.Add("Erro ao criar OP TRANSFORMADOR");
+            }
+            else
+                Snackbar.Add("TRANSFORMADOR Cadastrado com sucesso!");
+        }
+
+        if (model.NomeProduto == "EPM")
+        {
+            var epm = await _opRequestService.CreateOPEPM(model.Numero.PadLeft(6, '0'));
+
+            if (!epm)
+            {
+                ClearForm();
+                Snackbar.Add("Erro ao criar OP EPM");
+            }
+
+            else
+            {
+                Snackbar.Add("EPM Cadastrado com sucesso!");
+
+                var product = await _opRequestService.CreateOPProduct(model.Numero.PadLeft(6, '0'));
+
+                if (!product)
+                    Snackbar.Add("Erro ao criar OP Produto");
+                else
+                    Snackbar.Add("Produto Cadastrado com sucesso!");
+            }
+        }
+
+        if (form.IsValid)
+        {
+            Snackbar.Add("Ordem de Produção Cadastrada");
+        }
+    }
+
+    private void ClearForm()
+    {
+        model.Numero = string.Empty;
+        model.NomeProduto = string.Empty;
+        model.Frequencia = 0;
+        model.QuantPorCaixa = 0;
+        model.QuantPorPallet = 0;
+    }
+
+    /// <summary>
+    /// A standard AbstractValidator which contains multiple rules and can be shared with the back end API
+    /// </summary>
+    /// <typeparam name="OrderModel"></typeparam>
+    public class OrderModelFluentValidator : AbstractValidator<OrderModel>
+    {
+        public OrderModelFluentValidator()
+        {
+            RuleFor(x => x.Numero)
+                .NotEmpty()
+                .Length(4,6);
+
+            RuleFor(x => x.NomeProduto)
+                .NotEmpty();
+
+            RuleFor(x => x.Frequencia)
+                .GreaterThan(0);
+
+            RuleFor(x => x.QuantPorCaixa)
+                .GreaterThan(0);
+
+            RuleFor(x => x.QuantPorPallet)
+                .GreaterThan(0);
+        }
+
+        public Func<object, string, Task<IEnumerable<string>>> ValidateValue => async (model, propertyName) =>
+        {
+            var result = await ValidateAsync(ValidationContext<OrderModel>.CreateWithOptions((OrderModel)model, x => x.IncludeProperties(propertyName)));
+            if (result.IsValid)
+                return Array.Empty<string>();
+            return result.Errors.Select(e => e.ErrorMessage);
+        };
+    }
+}

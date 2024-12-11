@@ -1,7 +1,8 @@
 ﻿@page "/"
 @using Presentation.Components.Pages.Dialogs
 @using Presentation.Models
-@using Presentation.Services
+@using Presentation.Services;
+@using Presentation.Services.Authentication
 @inject IAuthService authService
 @inject IDialogService DialogService
 @inject NavigationManager Navigation
@@ -93,11 +94,11 @@ else
 
             if (response.Success)
             {
-                Navigation.NavigateTo("/home");
                 DialogService.Show<SimpleDialog>("Login Realizado com sucesso!", new DialogOptions
                     {
                         CloseOnEscapeKey = true
                     });
+                Navigation.NavigateTo("/home");
             }
             else
             {

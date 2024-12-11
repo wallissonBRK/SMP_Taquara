@@ -61,7 +61,7 @@ public class CreateProductEndpoint : IEndpoint
 
             return Results.Created($"/v1/product/{nroOP}", nroOP);
         })
-        .Produces<List<SmTransformadore>>(201)
+        .Produces<List<SmProduto>>(201)
         .Produces(400)
         .WithSummary("Cria os Numeros de serie dos SubProdutos.")
         .WithDescription("Este endpoint cria os Numeros de serie dos SubProdutos. Se o formato estiver incorreto, retorna 400.")

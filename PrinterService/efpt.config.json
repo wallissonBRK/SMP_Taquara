@@ -1,8 +1,7 @@
 ﻿{
    "CodeGenerationMode": 4,
-   "ContextClassName": "ProdutosContext",
+   "ContextClassName": "AppDbContext",
    "ContextNamespace": null,
-   "DefaultDacpacSchema": null,
    "FilterSchemas": false,
    "IncludeConnectionString": false,
    "ModelNamespace": null,
@@ -16,12 +15,25 @@
    "T4TemplatePath": null,
    "Tables": [
       {
+         "Name": "sm_epm",
+         "ObjectType": 0
+      },
+      {
+         "Name": "sm_nucleos",
+         "ObjectType": 0
+      },
+      {
          "Name": "sm_produtos",
+         "ObjectType": 0
+      },
+      {
+         "Name": "sm_transformadores",
          "ObjectType": 0
       }
    ],
-   "UiHint": "SMP_Taquara",
+   "UiHint": null,
    "UncountableWords": null,
+   "UseAsyncStoredProcedureCalls": true,
    "UseBoolPropertiesWithoutDefaultSql": false,
    "UseDatabaseNames": false,
    "UseDateOnlyTimeOnly": true,

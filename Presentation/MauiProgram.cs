@@ -1,36 +1,41 @@
-﻿using Blazorise;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using MudBlazor.Services;
-using Presentation.Components.Models;
-using System.Reflection;
+using Presentation.Services.Authentication;
+using Presentation.Services.ProductionOrder;
 
+namespace Presentation;
 
-namespace Presentation
+public static class MauiProgram
 {
-    public static class MauiProgram
+    public static MauiApp CreateMauiApp()
     {
-        public static MauiApp CreateMauiApp()
-        {
-            var builder = MauiApp.CreateBuilder();
-            builder
-                .UseMauiApp<App>()
-                .ConfigureFonts(fonts =>
-                {
-                    fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                });
-            
-            builder.Services.AddMauiBlazorWebView();
-            builder.Services.AddMudServices();
-            builder.Services.AddScoped<LoginService>();
+        var builder = MauiApp.CreateBuilder();
+        builder
+            .UseMauiApp<App>()
+            .ConfigureFonts(fonts =>
+            {
+                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+            });
 
+        // Blazor WebView para MAUI
+        builder.Services.AddMauiBlazorWebView();
 
+        // Ferramentas de desenvolvimento (apenas no modo DEBUG)
 #if DEBUG
-            builder.Services.AddBlazorWebViewDeveloperTools();
-    		builder.Logging.AddDebug();
+        builder.Services.AddBlazorWebViewDeveloperTools();
+        builder.Logging.AddDebug();
 #endif
 
-            return builder.Build();
-        }
+        // Registro do MudBlazor
+        builder.Services.AddMudServices();
+
+        // Registro do AuthService
+        builder.Services.AddScoped<IAuthService, AuthService>();
+        builder.Services.AddScoped<IOPRequestService, OPRequestService>();
+
+        // Registro do HttpClient com BaseAddress
+        builder.Services.AddScoped<HttpClient>();
+
+        return builder.Build();
     }
 }

@@ -27,52 +27,16 @@ public class OPRequestService : IOPRequestService
     public async Task<bool> CreateOPProduct(string NroOP) =>
         await GenericEndpoint(NroOP, "product/Create");
 
-    public async Task<bool> CreateOPOrder(OrderModel OPModel)
-    {
-        // Recupera o token JWT do armazenamento seguro
-        var token = await SecureStorage.Default.GetAsync("jwt_token");
+    public async Task<bool> ExistsOP(OPModel op) =>
+        await GenericEndpointObject(op, "op/exists/", _httpClient);
 
-        if (string.IsNullOrEmpty(token))
-        {
-            Console.WriteLine("Token JWT não encontrado.");
-            return false;
-        }
+    public async Task<bool> ExistsProduct(OPModel op) =>
+        await GenericEndpointObject(op, "product/exists/", _httpClient);
 
-        // Configura o conteúdo da requisição
-        var requestData = new { OPModel };
-        var jsonContent = new StringContent(
-            JsonSerializer.Serialize(requestData),
-            Encoding.UTF8,
-            "application/json"
-        );
+    public async Task<bool> CreateOPOrder(OrderModel OPModel) =>
+        await GenericEndpointObject(OPModel, "op/Create", _httpClient);
 
-        try
-        {
-            // Configura o cabeçalho de autorização com o token
-            _httpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", token);
-
-            // Envia a requisição POST
-            var response = await _httpClient.PostAsync(ApiOPEndpoint + "", jsonContent);
-
-            // Retorna true se a resposta for sucesso (status 2xx)
-            if (response.IsSuccessStatusCode)
-            {
-                Console.WriteLine("Requisição bem-sucedida.");
-                return true;
-            }
-
-            Console.WriteLine($"Erro na requisição: {response.StatusCode}");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Erro ao enviar a requisição: {ex.Message}");
-        }
-
-        return false;
-    }
-
-    private async Task<bool> GenericEndpoint(string NroOP, string UrlEndpoint)
+    private static async Task<bool> GenericEndpoint(string NroOP, string UrlEndpoint)
     {
         // Recupera o token JWT do armazenamento seguro
         var token = await SecureStorage.Default.GetAsync("jwt_token");
@@ -94,10 +58,10 @@ public class OPRequestService : IOPRequestService
         try
         {
             var handler = new HttpClientHandler
-                {
-                    ServerCertificateCustomValidationCallback =
+            {
+                ServerCertificateCustomValidationCallback =
                     (message, cert, chain, errors) => true
-                };
+            };
 
             var _httpClient = new HttpClient(handler);
             // Configura o cabeçalho de autorização com o token
@@ -116,7 +80,58 @@ public class OPRequestService : IOPRequestService
 
             Console.WriteLine($"Erro na requisição: {response.StatusCode}");
         }
-        catch (Exception ex)
+        catch (HttpRequestException ex)
+        {
+            Console.WriteLine($"Erro ao enviar a requisição: {ex.Message}");
+        }
+
+        return false;
+    }
+    private static async Task<bool> GenericEndpointObject(Object obj, string UrlEndpoint, HttpClient httpClient)
+    {
+        // Recupera o token JWT do armazenamento seguro
+        var token = await SecureStorage.Default.GetAsync("jwt_token");
+
+        if (string.IsNullOrEmpty(token))
+        {
+            Console.WriteLine("Token JWT não encontrado.");
+            return false;
+        }
+
+        // Configura o conteúdo da requisição
+        var requestData = new { obj };
+
+        var options = new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+        };
+
+        var jsonContent = new StringContent(
+            JsonSerializer.Serialize(obj, options),
+            Encoding.UTF8,
+            "application/json"
+        );
+
+        try
+        {
+            // Configura o cabeçalho de autorização com o token
+            httpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
+
+            // Envia a requisição POST
+            var response = await httpClient.PostAsync(ApiOPEndpoint + UrlEndpoint, jsonContent);
+
+            // Retorna true se a resposta for sucesso (status 2xx)
+            if (response.IsSuccessStatusCode)
+            {
+                Console.WriteLine("Requisição bem-sucedida.");
+                return true;
+            }
+
+            Console.WriteLine($"Erro na requisição: {response.StatusCode}");
+        }
+        catch (HttpRequestException ex)
         {
             Console.WriteLine($"Erro ao enviar a requisição: {ex.Message}");
         }

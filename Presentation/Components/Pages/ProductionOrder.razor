@@ -65,6 +65,8 @@
         QuantPorPallet = 0
     };
 
+    OPModel opModel;
+
     private string[] _productsNames =
     {
         "NUCLEO", "TRANSFORMADOR", "EPM"
@@ -72,7 +74,32 @@
 
     private async Task Submit()
     {
+        opModel = new()
+        {
+            NroOP = model.Numero,
+            NomeProduto = model.NomeProduto
+        };
+
         await form.Validate();
+
+        var existsOp = await _opRequestService.ExistsOP(opModel);
+
+        if(!existsOp)
+        {
+            var op = await _opRequestService.CreateOPOrder(model);
+
+            if (!op)
+            {
+                ClearForm();
+                Snackbar.Add("Erro ao criar OP");
+                return;
+            }
+        }
+        else
+        {
+            Snackbar.Add("OP já existe");
+            return;
+        }
 
         if (model.NomeProduto == "NUCLEO")
         {

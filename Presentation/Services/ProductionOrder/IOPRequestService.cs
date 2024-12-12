@@ -9,4 +9,7 @@ public interface IOPRequestService
     Task<bool> CreateOPTrafo(string NroOP);
     Task<bool> CreateOPProduct(string NroOP);
     Task<bool> CreateOPOrder(OrderModel OPModel);
+    Task<bool> ExistsOP(OPModel op);
+    Task<bool> ExistsProduct(OPModel op);
+
 }

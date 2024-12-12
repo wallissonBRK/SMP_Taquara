@@ -1,5 +1,6 @@
 ﻿using OrdemProducao.Common.Endpoints.Core;
 using OrdemProducao.Common.Endpoints.EPM;
+using OrdemProducao.Common.Endpoints.Exists;
 using OrdemProducao.Common.Endpoints.Product;
 using OrdemProducao.Common.Endpoints.ProdutionOrder;
 using OrdemProducao.Common.Endpoints.Trafo;
@@ -39,6 +40,14 @@ public static class EndpointExtensions
         endpoints.MapGroup("/v1/op")
             .WithTags("Production Order")
             .MapEndpoint<CreateProductionOrderEndpoint>();
+
+        endpoints.MapGroup("/v1/op/exists")
+            .WithTags("Production Order")
+            .MapEndpoint<ExistOPEndpoint>();
+
+        endpoints.MapGroup("/v1/product/exists")
+            .WithTags("Product")
+            .MapEndpoint<ExistProductEndpoint>();
     }
 
     private static IEndpointRouteBuilder MapEndpoint<TEndpoint>(this IEndpointRouteBuilder app)

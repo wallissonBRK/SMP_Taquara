@@ -103,50 +103,91 @@
 
         if (model.NomeProduto == "NUCLEO")
         {
-            var core = await _opRequestService.CreateOPCore(model.Numero.PadLeft(6, '0'));
+            var existsProduct = await _opRequestService.ExistsProduct(opModel);
 
-            if (!core)
+            if (!existsProduct)
             {
-                ClearForm();
-                Snackbar.Add("Erro ao criar OP NUCLEO");
+                var core = await _opRequestService.CreateOPCore(model.Numero.PadLeft(6, '0'));
+
+                if (!core)
+                {
+                    ClearForm();
+                    Snackbar.Add("Erro ao criar OP NUCLEO");
+                }
+                else
+                    Snackbar.Add("NUCLEO Cadastrado com sucesso!");
             }
             else
-                Snackbar.Add("NUCLEO Cadastrado com sucesso!");
+            {
+                Snackbar.Add("NUCLEO já existe");
+                return;
+            }
+
         }
 
         if (model.NomeProduto == "TRANSFORMADOR")
         {
-            var trafo = await _opRequestService.CreateOPTrafo(model.Numero.PadLeft(6, '0'));
+            var existsProduct = await _opRequestService.ExistsProduct(opModel);
 
-            if (!trafo)
+            if (!existsProduct)
             {
-                ClearForm();
-                Snackbar.Add("Erro ao criar OP TRANSFORMADOR");
+                var trafo = await _opRequestService.CreateOPTrafo(model.Numero.PadLeft(6, '0'));
+
+                if (!trafo)
+                {
+                    ClearForm();
+                    Snackbar.Add("Erro ao criar OP TRANSFORMADOR");
+                }
+                else
+                    Snackbar.Add("TRANSFORMADOR Cadastrado com sucesso!");
             }
             else
-                Snackbar.Add("TRANSFORMADOR Cadastrado com sucesso!");
+            {
+                Snackbar.Add("TRANSFORMADOR já existe");
+                return;
+            }
         }
 
         if (model.NomeProduto == "EPM")
         {
-            var epm = await _opRequestService.CreateOPEPM(model.Numero.PadLeft(6, '0'));
+            var existsEPM = await _opRequestService.ExistsProduct(opModel);
 
-            if (!epm)
+            if (!existsEPM)
             {
-                ClearForm();
-                Snackbar.Add("Erro ao criar OP EPM");
-            }
+                var epm = await _opRequestService.CreateOPEPM(model.Numero.PadLeft(6, '0'));
 
+                if (!epm)
+                {
+                    ClearForm();
+                    Snackbar.Add("Erro ao criar OP EPM");
+                }
+
+                else
+                {
+                    Snackbar.Add("EPM Cadastrado com sucesso!");
+
+                    var existsProduct = await _opRequestService.ExistsProduct(opModel);
+
+                    if (!existsProduct)
+                    {
+                        var product = await _opRequestService.CreateOPProduct(model.Numero.PadLeft(6, '0'));
+
+                        if (!product)
+                            Snackbar.Add("Erro ao criar OP Produto");
+                        else
+                            Snackbar.Add("Produto Cadastrado com sucesso!");
+                    }
+                    else
+                    {
+                        ClearForm();
+                        Snackbar.Add("Produto já existe");
+                    }
+                }
+            }
             else
             {
-                Snackbar.Add("EPM Cadastrado com sucesso!");
-
-                var product = await _opRequestService.CreateOPProduct(model.Numero.PadLeft(6, '0'));
-
-                if (!product)
-                    Snackbar.Add("Erro ao criar OP Produto");
-                else
-                    Snackbar.Add("Produto Cadastrado com sucesso!");
+                Snackbar.Add("EPM já existe");
+                return;
             }
         }
 

@@ -1,0 +1,61 @@
+﻿@using Presentation.Services.Printer
+@inherits ComponentBase
+@inject IPrinterService _printerService
+
+<MudDialog>
+    <DialogContent>
+        <MudText Typo="Typo.h5" Class="mb-4" Align="Align.Center">Selecionar Impressora e OP</MudText>
+
+        <!-- ComboBox para Impressoras -->
+        <MudSelect Label="Selecione a Impressora" @bind-Value="_selectedPrinter" Class="mb-4">
+            @foreach (var printer in _printers)
+            {
+                <MudSelectItem Value="@(printer)" Label="@(printer)">@printer</MudSelectItem>
+            }
+        </MudSelect>
+
+        <!-- Campo para Número da OP -->
+        <MudTextField Label="Digite o número da OP" @bind-Value="_opNumber" Class="mb-4" />
+
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Submit">Confirmar</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Secondary" OnClick="Cancel">Cancelar</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    public MudDialogInstance? MudDialogInstance { get; set; }
+
+    private List<string> _printers = new(); // Lista para armazenar os nomes das impressoras
+    private string? _selectedPrinter;       // Impressora selecionada
+    private string? _opNumber;              // Número da OP digitado
+
+    protected override void OnInitialized()
+    {
+        // Mapeia todas as impressoras conectadas
+        LoadPrinters();
+    }
+
+    private void LoadPrinters()
+    {
+        // Recupera a lista de impressoras do sistema
+        _printers = _printerService.GetPrinters();
+    }
+
+    private void Submit()
+    {
+        Console.WriteLine($"Impressora Selecionada: {_selectedPrinter}");
+        Console.WriteLine($"Número da OP: {_opNumber}");
+
+        // Fecha o dialog retornando os valores, se necessário
+        MudDialogInstance!.Close(DialogResult.Ok(new { Printer = _selectedPrinter, OpNumber = _opNumber }));
+    }
+
+    private void Cancel()
+    {
+        MudDialogInstance!.Cancel();
+    }
+}

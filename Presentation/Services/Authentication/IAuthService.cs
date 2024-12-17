@@ -10,5 +10,7 @@ internal interface IAuthService
     Task<bool> ValidationToken(string token);
     Task<bool> IsUserAuthenticated();
 
-    public event Action? AuthenticationStateChanged;
+    public event Func<Task> AuthenticationStateChanged;
+    Task<bool> WaitForAuthenticationStateChangedAsync();
+    void NotifyAuthenticationStateChanged();
 }

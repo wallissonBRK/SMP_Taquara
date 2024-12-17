@@ -5,7 +5,7 @@ using PrinterService.Services;
 
 namespace PrinterService.Common.Endpoints.Printer.Core;
 
-public class CorePrintQRCodeEndpoint : IEndpoint
+public class PrintQRCodeEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app)
     => app.MapPost("/", async (
@@ -18,20 +18,20 @@ public class CorePrintQRCodeEndpoint : IEndpoint
 
         var formattedNumberOP = model.NumberOP.PadLeft(6, '0');
 
-        var serialNumbers = model.PrefixProduct switch
+        var serialNumbers = model.ProductName switch
         {
             "N" => await context.SmNucleos
-                        .Where(x => x.SmNcNroSerie.StartsWith(model.PrefixProduct)
+                        .Where(x => x.SmNcNroSerie.StartsWith(model.ProductName)
                                     && x.SmNcNroSerie.Contains(formattedNumberOP))
                         .Select(x => x.SmNcNroSerie)
                         .ToListAsync<object>(),
             "T" => await context.SmTransformadores
-                .Where(x => x.SmTfNroSerie.StartsWith(model.PrefixProduct)
+                .Where(x => x.SmTfNroSerie.StartsWith(model.ProductName)
                             && x.SmTfNroSerie.Contains(formattedNumberOP))
                 .Select(x => x.SmTfNroSerie)
                 .ToListAsync<object>(),
             "E" => await context.SmEpms
-                .Where(x => x.SmEpmNroSerie.StartsWith(model.PrefixProduct)
+                .Where(x => x.SmEpmNroSerie.StartsWith(model.ProductName)
                             && x.SmEpmNroSerie.Contains(formattedNumberOP))
                 .Select(x => x.SmEpmNroSerie)
                 .ToListAsync<object>(),

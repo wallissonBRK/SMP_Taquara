@@ -1,18 +1,28 @@
 ﻿@page "/OP"
 @using FluentValidation
+@using Presentation.Components.Pages.Dialogs
 @using Presentation.Models
+@using Presentation.Services
+@using Presentation.Services.Printer
 @using Presentation.Services.ProductionOrder
 @inject IOPRequestService _opRequestService
+@inject IPrinterService _printerService
+@inject IDialogService DialogService
 
-<MudCard>
-    <MudForm Model="@model" @ref="@form" Validation="@(orderValidator.ValidateValue)" ValidationDelay="0">
-        <MudCardContent>
-                <MudTextField @bind-Value="model.Numero"                              
-                              For="@(() => model.Numero)"
-                              Immediate="true"
-                              Label="Numero da OP" />
-                
-                <MudStack Row Class="justify-space-between mud-width-full mt-3">
+<MudThemeProvider @ref="@_mudThemeProvider" Theme="@_SMTheme" @bind-IsDarkMode="@IsDarkMode" />
+
+<MudContainer Class="mud-width-full">
+    <MudGrid>
+        <MudItem xs="12" sm="7">
+            <MudCard>
+                <MudForm Model="@model" @ref="@form" Validation="@(orderValidator.ValidateValue)" ValidationDelay="0">
+                    <MudCardContent>
+                        <MudTextField @bind-Value="model.Numero"
+                                      For="@(() => model.Numero)"
+                                      Immediate="true"
+                                      Label="Numero da OP" />
+
+                        <MudStack Row Class="justify-space-between mud-width-full mt-3">
                             <MudStack Style="width: 100%">
                                 <MudSelect @bind-Value="model.NomeProduto"
                                            For="@(() => model.NomeProduto)"
@@ -26,30 +36,63 @@
                                     }
                                 </MudSelect>
                             </MudStack>
-                </MudStack>
+                        </MudStack>
 
-                <MudTextField @bind-Value="model.Frequencia"
-                              For="@(() => model.Frequencia)"
-                              Immediate="true"
-                              Label="Frequencia" />
+                        <MudTextField @bind-Value="model.Frequencia"
+                                      For="@(() => model.Frequencia)"
+                                      Immediate="true"
+                                      Label="Frequencia" />
 
-                <MudTextField @bind-Value="model.QuantPorCaixa"
-                              For="@(() => model.QuantPorCaixa)"
-                              Immediate="true"
-                              Label="Quantidade Por Caixa" />
+                        <MudTextField @bind-Value="model.QuantPorCaixa"
+                                      For="@(() => model.QuantPorCaixa)"
+                                      Immediate="true"
+                                      Label="Quantidade Por Caixa" />
 
-                <MudTextField @bind-Value="model.QuantPorPallet"
-                              For="@(() => model.QuantPorPallet)"
-                              Immediate="true"
-                              Label="Quantidade Por Pallet" />
+                        <MudTextField @bind-Value="model.QuantPorPallet"
+                                      For="@(() => model.QuantPorPallet)"
+                                      Immediate="true"
+                                      Label="Quantidade Por Pallet" />
+                    </MudCardContent>
+                </MudForm>
 
-        </MudCardContent>
-    </MudForm>
-    <MudCardActions>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="ml-auto" OnClick="@(async () => await Submit())">Order</MudButton>
-    </MudCardActions>
-</MudCard>
+                <MudCardActions >
+                    <MudButton Style="@GetButtonStyle()" Variant="Variant.Outlined" Class="ml-2" StartIcon="@Icons.Material.Filled.Print" Disabled="!isOpCreated" OnClick="@OpenPrinterDialog"> Imprimir </MudButton>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="ml-2" OnClick="@(async () => await Submit())">Cadastrar</MudButton>
+                </MudCardActions>
+            </MudCard>
+        </MudItem>
+    </MudGrid>
+</MudContainer>
 @code {
+    private SMTheme _SMTheme = new SMTheme();
+    private MudThemeProvider _mudThemeProvider;
+
+    public bool IsDarkMode { get; set; } // Indica se o tema está no modo escuro
+
+    private bool isOpCreated = true;
+
+    private async Task OpenPrinterDialog()
+    {
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        var dialog = DialogService.Show<PrinterDialog>("Selecionar Impressora", options);
+
+        var result = await dialog.Result;
+
+        if (!result!.Canceled)
+        {
+            var data = (dynamic)result.Data!;
+            var printer = new PrinterDto { NumberOP = data.OpNumber, ProductName = "N" };
+
+            await _printerService.PrintQRCodeAsync(printer, data.Printer);
+        }
+    }
+
+    private string GetButtonStyle()
+    {
+        return IsDarkMode
+            ? "color: white; border-color: white;"  // Estilo para modo escuro
+            : "color: black; border-color: black;"; // Estilo para modo claro
+    }
     [Inject] ISnackbar Snackbar { get; set; }
 
     MudForm form;
@@ -57,13 +100,13 @@
     OrderModelFluentValidator orderValidator = new OrderModelFluentValidator();
 
     OrderModel model = new()
-    {
-        Numero = string.Empty,
-        NomeProduto = string.Empty,
-        Frequencia = 0,
-        QuantPorCaixa = 0,
-        QuantPorPallet = 0
-    };
+        {
+            Numero = string.Empty,
+            NomeProduto = string.Empty,
+            Frequencia = 0,
+            QuantPorCaixa = 0,
+            QuantPorPallet = 0
+        };
 
     OPModel opModel;
 
@@ -75,16 +118,16 @@
     private async Task Submit()
     {
         opModel = new()
-        {
-            NroOP = model.Numero,
-            NomeProduto = model.NomeProduto
-        };
+            {
+                NroOP = model.Numero,
+                NomeProduto = model.NomeProduto
+            };
 
         await form.Validate();
 
         var existsOp = await _opRequestService.ExistsOP(opModel);
 
-        if(!existsOp)
+        if (!existsOp)
         {
             var op = await _opRequestService.CreateOPOrder(model);
 
@@ -180,8 +223,9 @@
                     else
                     {
                         ClearForm();
-                        Snackbar.Add("Produto já existe");
+                        Snackbar.Add("Erro ao criar OP EPM");
                     }
+
                 }
             }
             else
@@ -206,6 +250,15 @@
         model.QuantPorPallet = 0;
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            IsDarkMode = await _mudThemeProvider.GetSystemPreference();
+            StateHasChanged();
+        }
+    }
+
     /// <summary>
     /// A standard AbstractValidator which contains multiple rules and can be shared with the back end API
     /// </summary>
@@ -216,7 +269,7 @@
         {
             RuleFor(x => x.Numero)
                 .NotEmpty()
-                .Length(4,6);
+                .Length(4, 6);
 
             RuleFor(x => x.NomeProduto)
                 .NotEmpty();

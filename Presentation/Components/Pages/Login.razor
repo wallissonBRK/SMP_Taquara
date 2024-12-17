@@ -55,19 +55,20 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        authService.AuthenticationStateChanged += OnAuthenticationStateChanged;
+        authService.AuthenticationStateChanged += async () => await OnAuthenticationStateChanged();
         isUserLoggedIn = await authService.IsUserAuthenticated();
+
+        if (!isUserLoggedIn)
+        {
+            await authService.WaitForAuthenticationStateChangedAsync();
+            isUserLoggedIn = await authService.IsUserAuthenticated();
+        }
     }
 
-    private async void OnAuthenticationStateChanged()
+    private async Task OnAuthenticationStateChanged()
     {
         isUserLoggedIn = await authService.IsUserAuthenticated();
-        StateHasChanged(); // Atualiza o componente
-    }
-
-    public void Dispose()
-    {
-        authService.AuthenticationStateChanged -= OnAuthenticationStateChanged;
+        await InvokeAsync(StateHasChanged); // Garante a atualização segura do componente no contexto do Blazor
     }
 
     private async Task LoginClick()

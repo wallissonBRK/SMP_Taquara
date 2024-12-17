@@ -6,11 +6,25 @@ namespace Presentation.Services.Authentication;
 
 public class AuthService : IAuthService
 {
-    public event Action? AuthenticationStateChanged;
-
     private readonly HttpClient _httpClient;
     private const string ApiLoginEndpoint = "http://localhost:5043";
     private const string TokenKey = "jwt_token";
+
+    private TaskCompletionSource<bool> _authStateChanged = new TaskCompletionSource<bool>();
+
+    public event Func<Task> AuthenticationStateChanged;
+
+    public void NotifyAuthenticationStateChanged()
+    {
+        AuthenticationStateChanged?.Invoke();
+        _authStateChanged.TrySetResult(true);
+        _authStateChanged = new TaskCompletionSource<bool>();
+    }
+
+    public async Task<bool> WaitForAuthenticationStateChangedAsync()
+    {
+        return await _authStateChanged.Task;
+    }
 
     public AuthService(HttpClient httpClient)
     {

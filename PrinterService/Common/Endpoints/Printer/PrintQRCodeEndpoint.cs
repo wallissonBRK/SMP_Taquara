@@ -20,18 +20,18 @@ public class PrintQRCodeEndpoint : IEndpoint
 
         var serialNumbers = model.ProductName switch
         {
-            "N" => await context.SmNucleos
-                        .Where(x => x.SmNcNroSerie.StartsWith(model.ProductName)
+            "NUCLEO" => await context.SmNucleos
+                        .Where(x => x.SmNcNroSerie.StartsWith("N")
                                     && x.SmNcNroSerie.Contains(formattedNumberOP))
                         .Select(x => x.SmNcNroSerie)
                         .ToListAsync<object>(),
-            "T" => await context.SmTransformadores
-                .Where(x => x.SmTfNroSerie.StartsWith(model.ProductName)
+            "TRANSFORMADOR" => await context.SmTransformadores
+                .Where(x => x.SmTfNroSerie.StartsWith("T")
                             && x.SmTfNroSerie.Contains(formattedNumberOP))
                 .Select(x => x.SmTfNroSerie)
                 .ToListAsync<object>(),
-            "E" => await context.SmEpms
-                .Where(x => x.SmEpmNroSerie.StartsWith(model.ProductName)
+            "EPM" => await context.SmEpms
+                .Where(x => x.SmEpmNroSerie.StartsWith("E")
                             && x.SmEpmNroSerie.Contains(formattedNumberOP))
                 .Select(x => x.SmEpmNroSerie)
                 .ToListAsync<object>(),

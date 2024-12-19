@@ -28,6 +28,9 @@ public class OPRequestService : IOPRequestService
     public async Task<bool> CreateOPProduct(string NroOP) =>
         await GenericOPEndpoint(NroOP, "product/Create");
 
+    public async Task<bool> CreateLot(LotModel lot) =>
+        await GenericEndpointService.GenericEndpointObject(lot, ApiOPEndpoint + "lot/Create", _httpClient);
+
     public async Task<bool> ExistsOP(OPModel op) =>
         await GenericEndpointService.GenericEndpointObject(op, ApiOPEndpoint + "op/exists/", _httpClient);
 

@@ -13,11 +13,8 @@ public class OrderModel
     [JsonPropertyName("dataHora")]
     public DateTime DataHora { get; set; } = DateTime.Now;
 
-    [JsonPropertyName("quantPorCaixa")]
-    public int QuantPorCaixa { get; set; }
-
-    [JsonPropertyName("quantPorPallet")]
-    public int QuantPorPallet { get; set; }
+    [JsonPropertyName("quantPorLote")]
+    public int QuantPorLote { get; set; }
 
     [JsonPropertyName("nomeProduto")]
     public string NomeProduto { get; set; } = string.Empty;

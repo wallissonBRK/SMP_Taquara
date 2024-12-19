@@ -47,12 +47,7 @@ public partial class SmOrdemproducao
     /// <summary>
     /// Quantidade de produtos por caixa referente a OP.
     /// </summary>
-    public byte? SmOpQtdPorCaixa { get; set; }
-
-    /// <summary>
-    /// Quantidade de caixas por pallet referentes a OP.
-    /// </summary>
-    public byte? SmOpCaixasPorPallet { get; set; }
+    public byte? SmOpQtdPorLote { get; set; }
 
     public string SmOpCodMaterial { get; set; }
 

@@ -9,9 +9,9 @@
 
 @code {
     [CascadingParameter]
-    public MudDialogInstance MudDialogInstance { get; set; }
+    public MudDialogInstance? MudDialogInstance { get; set; }
 
     [Parameter] public string Message { get; set; } = string.Empty;
 
-    private void Submit() => MudDialogInstance.Close();
+    private void Submit() => MudDialogInstance!.Close();
 }

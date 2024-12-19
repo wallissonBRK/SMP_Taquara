@@ -12,7 +12,7 @@
 <MudThemeProvider @ref="@_mudThemeProvider" Theme="@_SMTheme" @bind-IsDarkMode="@IsDarkMode" />
 
 <MudContainer Class="mud-width-full">
-    <MudGrid>
+    <MudGrid Justify="Justify.Center" AlignItems="AlignItems.Center" Style="height: 100vh;">
         <MudItem xs="12" sm="7">
             <MudCard>
                 <MudForm Model="@model" @ref="@form" Validation="@(orderValidator.ValidateValue)" ValidationDelay="0">
@@ -22,7 +22,7 @@
                                       Immediate="true"
                                       Label="Numero da OP" />
 
-                        <MudStack Row Class="justify-space-between mud-width-full mt-3">
+                        <MudStack Row Class="mud-width-full">
                             <MudStack Style="width: 100%">
                                 <MudSelect @bind-Value="model.NomeProduto"
                                            For="@(() => model.NomeProduto)"
@@ -43,15 +43,10 @@
                                       Immediate="true"
                                       Label="Frequencia" />
 
-                        <MudTextField @bind-Value="model.QuantPorCaixa"
-                                      For="@(() => model.QuantPorCaixa)"
+                        <MudTextField @bind-Value="model.QuantPorLote"
+                                      For="@(() => model.QuantPorLote)"
                                       Immediate="true"
-                                      Label="Quantidade Por Caixa" />
-
-                        <MudTextField @bind-Value="model.QuantPorPallet"
-                                      For="@(() => model.QuantPorPallet)"
-                                      Immediate="true"
-                                      Label="Quantidade Por Pallet" />
+                                      Label="Quantidade Por Lote" />
                     </MudCardContent>
                 </MudForm>
 
@@ -65,11 +60,32 @@
 </MudContainer>
 @code {
     private SMTheme _SMTheme = new SMTheme();
-    private MudThemeProvider _mudThemeProvider;
+    private MudThemeProvider? _mudThemeProvider;
 
     public bool IsDarkMode { get; set; } // Indica se o tema está no modo escuro
 
-    private bool isOpCreated = true;
+    private bool isOpCreated = false;
+
+    [Inject] ISnackbar? Snackbar { get; set; }
+
+    MudForm? form;
+
+    OrderModelFluentValidator orderValidator = new OrderModelFluentValidator();
+
+    OrderModel model = new()
+        {
+            Numero = string.Empty,
+            NomeProduto = string.Empty,
+            Frequencia = 0,
+            QuantPorLote = 0
+        };
+
+    OPModel? opModel;
+
+    private string[] _productsNames =
+    {
+        "NUCLEO", "TRANSFORMADOR", "EPM"
+    };
 
     private async Task OpenPrinterDialog()
     {
@@ -81,7 +97,7 @@
         if (!result!.Canceled)
         {
             var data = (dynamic)result.Data!;
-            var printer = new PrinterDto { NumberOP = data.OpNumber, ProductName = "N" };
+            var printer = new PrinterDto { NumberOP = model.Numero, ProductName = model.NomeProduto };
 
             await _printerService.PrintQRCodeAsync(printer, data.Printer);
         }
@@ -93,27 +109,6 @@
             ? "color: white; border-color: white;"  // Estilo para modo escuro
             : "color: black; border-color: black;"; // Estilo para modo claro
     }
-    [Inject] ISnackbar Snackbar { get; set; }
-
-    MudForm form;
-
-    OrderModelFluentValidator orderValidator = new OrderModelFluentValidator();
-
-    OrderModel model = new()
-        {
-            Numero = string.Empty,
-            NomeProduto = string.Empty,
-            Frequencia = 0,
-            QuantPorCaixa = 0,
-            QuantPorPallet = 0
-        };
-
-    OPModel opModel;
-
-    private string[] _productsNames =
-    {
-        "NUCLEO", "TRANSFORMADOR", "EPM"
-    };
 
     private async Task Submit()
     {
@@ -123,7 +118,7 @@
                 NomeProduto = model.NomeProduto
             };
 
-        await form.Validate();
+        await form!.Validate();
 
         var existsOp = await _opRequestService.ExistsOP(opModel);
 
@@ -134,13 +129,13 @@
             if (!op)
             {
                 ClearForm();
-                Snackbar.Add("Erro ao criar OP");
+                Snackbar!.Add("Erro ao criar OP");
                 return;
             }
         }
         else
         {
-            Snackbar.Add("OP já existe");
+            Snackbar!.Add("OP já existe");
             return;
         }
 
@@ -155,14 +150,31 @@
                 if (!core)
                 {
                     ClearForm();
-                    Snackbar.Add("Erro ao criar OP NUCLEO");
+                    Snackbar!.Add("Erro ao criar OP NUCLEO");
                 }
                 else
-                    Snackbar.Add("NUCLEO Cadastrado com sucesso!");
+                {
+                    Snackbar!.Add("NUCLEO Cadastrado com sucesso!");
+                    isOpCreated = true;
+
+                    var lotModel = new LotModel
+                    {
+                        NroOP = model.Numero,
+                        ProductName = model.NomeProduto,
+                        Quantidade = model.QuantPorLote,
+                        MatUsuario = 1
+                    };
+
+                    var lote = await _opRequestService.CreateLot(lotModel);
+
+                    if (!lote)
+                        Snackbar.Add("Erro ao criar Lote");
+                }
             }
             else
             {
-                Snackbar.Add("NUCLEO já existe");
+                Snackbar!.Add("NUCLEO já existe");
+                isOpCreated = true;
                 return;
             }
 
@@ -179,14 +191,31 @@
                 if (!trafo)
                 {
                     ClearForm();
-                    Snackbar.Add("Erro ao criar OP TRANSFORMADOR");
+                    Snackbar!.Add("Erro ao criar OP TRANSFORMADOR");
                 }
                 else
-                    Snackbar.Add("TRANSFORMADOR Cadastrado com sucesso!");
+                {
+                    Snackbar!.Add("TRANSFORMADOR Cadastrado com sucesso!");
+                    isOpCreated = true;
+
+                    var lotModel = new LotModel
+                        {
+                            NroOP = model.Numero,
+                            ProductName = model.NomeProduto,
+                            Quantidade = model.QuantPorLote,
+                            MatUsuario = 0
+                        };
+
+                    var lote = await _opRequestService.CreateLot(lotModel);
+
+                    if (!lote)
+                        Snackbar.Add("Erro ao criar Lote");
+                }
             }
             else
             {
-                Snackbar.Add("TRANSFORMADOR já existe");
+                Snackbar!.Add("TRANSFORMADOR já existe");
+                isOpCreated = true;
                 return;
             }
         }
@@ -202,12 +231,26 @@
                 if (!epm)
                 {
                     ClearForm();
-                    Snackbar.Add("Erro ao criar OP EPM");
+                    Snackbar!.Add("Erro ao criar OP EPM");
                 }
 
                 else
                 {
-                    Snackbar.Add("EPM Cadastrado com sucesso!");
+                    Snackbar!.Add("EPM Cadastrado com sucesso!");
+                    isOpCreated = true;
+
+                    var lotModel = new LotModel
+                        {
+                            NroOP = model.Numero,
+                            ProductName = model.NomeProduto,
+                            Quantidade = model.QuantPorLote,
+                            MatUsuario = 0
+                        };
+
+                    var lote = await _opRequestService.CreateLot(lotModel);
+
+                    if (!lote)
+                        Snackbar.Add("Erro ao criar Lote");
 
                     var existsProduct = await _opRequestService.ExistsProduct(opModel);
 
@@ -230,14 +273,15 @@
             }
             else
             {
-                Snackbar.Add("EPM já existe");
+                Snackbar!.Add("EPM já existe");
+                isOpCreated = true;
                 return;
             }
         }
 
-        if (form.IsValid)
+        if (form.IsValid && isOpCreated)
         {
-            Snackbar.Add("Ordem de Produção Cadastrada");
+            Snackbar!.Add("Ordem de Produção Cadastrada");
         }
     }
 
@@ -246,15 +290,14 @@
         model.Numero = string.Empty;
         model.NomeProduto = string.Empty;
         model.Frequencia = 0;
-        model.QuantPorCaixa = 0;
-        model.QuantPorPallet = 0;
+        model.QuantPorLote = 0;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-            IsDarkMode = await _mudThemeProvider.GetSystemPreference();
+            IsDarkMode = await _mudThemeProvider!.GetSystemPreference();
             StateHasChanged();
         }
     }
@@ -277,10 +320,7 @@
             RuleFor(x => x.Frequencia)
                 .GreaterThan(0);
 
-            RuleFor(x => x.QuantPorCaixa)
-                .GreaterThan(0);
-
-            RuleFor(x => x.QuantPorPallet)
+            RuleFor(x => x.QuantPorLote)
                 .GreaterThan(0);
         }
 

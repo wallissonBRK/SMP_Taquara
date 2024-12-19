@@ -1,6 +1,7 @@
 ﻿@using Presentation.Services.Printer
 @inherits ComponentBase
 @inject IPrinterService _printerService
+@using MudBlazor
 
 <MudDialog>
     <DialogContent>
@@ -13,10 +14,6 @@
                 <MudSelectItem Value="@(printer)" Label="@(printer)">@printer</MudSelectItem>
             }
         </MudSelect>
-
-        <!-- Campo para Número da OP -->
-        <MudTextField Label="Digite o número da OP" @bind-Value="_opNumber" Class="mb-4" />
-
     </DialogContent>
 
     <DialogActions>
@@ -31,7 +28,6 @@
 
     private List<string> _printers = new(); // Lista para armazenar os nomes das impressoras
     private string? _selectedPrinter;       // Impressora selecionada
-    private string? _opNumber;              // Número da OP digitado
 
     protected override void OnInitialized()
     {
@@ -48,10 +44,9 @@
     private void Submit()
     {
         Console.WriteLine($"Impressora Selecionada: {_selectedPrinter}");
-        Console.WriteLine($"Número da OP: {_opNumber}");
 
         // Fecha o dialog retornando os valores, se necessário
-        MudDialogInstance!.Close(DialogResult.Ok(new { Printer = _selectedPrinter, OpNumber = _opNumber }));
+        MudDialogInstance!.Close(DialogResult.Ok(new { Printer = _selectedPrinter}));
     }
 
     private void Cancel()

@@ -131,6 +131,9 @@ public partial class AppDbContext : DbContext
                 .HasDefaultValueSql("'0'")
                 .HasComment("Número sequencial para representar os lotes de alguma Ordem de Produção.")
                 .HasColumnName("SM_LT_Numero");
+            entity.Property(e => e.SmLtProduto)
+                .HasMaxLength(45)
+                .HasColumnName("SM_LT_Produto");
             entity.Property(e => e.SmLtQuantidade)
                 .HasDefaultValueSql("'0'")
                 .HasComment("Quantidade de produtos do lote.")
@@ -174,10 +177,6 @@ public partial class AppDbContext : DbContext
                 .HasComment("Identificador unico para registro das OPs.")
                 .HasColumnName("SM_OP_Id");
             entity.Property(e => e.SmOpAgenteEntrega).HasColumnName("SM_OP_AgenteEntrega");
-            entity.Property(e => e.SmOpCaixasPorPallet)
-                .HasDefaultValueSql("'0'")
-                .HasComment("Quantidade de caixas por pallet referentes a OP.")
-                .HasColumnName("SM_OP_CaixasPorPallet");
             entity.Property(e => e.SmOpCodMaterial)
                 .HasMaxLength(25)
                 .HasColumnName("SM_OP_CodMaterial");
@@ -211,10 +210,10 @@ public partial class AppDbContext : DbContext
                 .HasDefaultValueSql("'0'")
                 .HasComment("Status para marcar a OP finalizada, todos os lotes da OP precisam ter sido produzidos.")
                 .HasColumnName("SM_OP_OPFinalizada");
-            entity.Property(e => e.SmOpQtdPorCaixa)
+            entity.Property(e => e.SmOpQtdPorLote)
                 .HasDefaultValueSql("'0'")
                 .HasComment("Quantidade de produtos por caixa referente a OP.")
-                .HasColumnName("SM_OP_QtdPorCaixa");
+                .HasColumnName("SM_OP_QtdPorLote");
             entity.Property(e => e.SmOpQuantidade)
                 .HasDefaultValueSql("'0'")
                 .HasComment("Quantidade de produtos a serem produzidos referente a OP.")
@@ -268,11 +267,11 @@ public partial class AppDbContext : DbContext
                 .HasComment("Número de Série SM único para os Cabos, sendo os primeiros 6 digitos o número da OP, próximos 5 digitos sequencial e o último digito verificador.")
                 .HasColumnName("SM_PD_NroSerie");
             entity.Property(e => e.SmPdStsResina)
-                .HasDefaultValueSql("'0'")
+                .HasDefaultValueSql("'3'")
                 .HasComment("Status para marcar o progresso da etapa de Resinagem, 3 para produtos a serem resinados e 10 para produtos já resinados.")
                 .HasColumnName("SM_PD_StsResina");
             entity.Property(e => e.SmPdStsTenAplicada)
-                .HasDefaultValueSql("'0'")
+                .HasDefaultValueSql("'3'")
                 .HasComment("Status para marcar o progresso do teste de Tensão Aplicada, 3 para produtos a serem testados e 10 para produtos aprovados.")
                 .HasColumnName("SM_PD_StsTenAplicada");
         });
@@ -324,8 +323,7 @@ public partial class AppDbContext : DbContext
     }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        => optionsBuilder.UseMySql(Configuration.GetConnectionString("DefaultConnection"),
-        ServerVersion.AutoDetect(Configuration.GetConnectionString("DefaultConnection")));
-
+            => optionsBuilder.UseMySql(Configuration.GetConnectionString("DefaultConnection"),
+            ServerVersion.AutoDetect(Configuration.GetConnectionString("DefaultConnection")));
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
 }

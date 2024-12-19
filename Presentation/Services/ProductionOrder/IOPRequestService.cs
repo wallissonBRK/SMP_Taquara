@@ -11,5 +11,6 @@ public interface IOPRequestService
     Task<bool> CreateOPOrder(OrderModel OPModel);
     Task<bool> ExistsOP(OPModel op);
     Task<bool> ExistsProduct(OPModel op);
+    Task<bool> CreateLot(LotModel lot);
 
 }

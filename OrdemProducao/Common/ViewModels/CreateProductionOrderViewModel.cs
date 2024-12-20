@@ -11,6 +11,7 @@ public class CreateProductionOrderViewModel : Notifiable<Notification>
     public DateTime DataHora { get; set; } = DateTime.Now;
     public int QuantPorLote { get; set; }
     public string NomeProduto { get; set; } = string.Empty;
+    public int UsuarioId { get; set; }
 
     public SmOrdemproducao MapTo()
     {
@@ -23,7 +24,8 @@ public class CreateProductionOrderViewModel : Notifiable<Notification>
             SmOpNumero = Numero.PadLeft(6, '0'),
             SmOpFrequencia = (ushort?)Frequencia,
             SmOpDataHora = DataHora,
-            SmOpQtdPorLote = (byte?)QuantPorLote
+            SmOpQtdPorLote = (byte?)QuantPorLote,
+            SmOpMatUsuario = (short?)UsuarioId
         };
 
 

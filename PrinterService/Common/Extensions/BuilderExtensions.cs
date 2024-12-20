@@ -48,6 +48,7 @@ public static class BuilderExtensions
 
         });
         builder.Services.AddDbContext<AppDbContext>();
+        builder.Services.AddHttpClient();
 
         return builder;
     }

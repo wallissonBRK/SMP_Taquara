@@ -20,6 +20,8 @@ public partial class SmEpm
     /// </summary>
     public string SmEpmNroSerie { get; set; }
 
+    public bool? SmEpmImpressao { get; set; }
+
     /// <summary>
     /// Número da estação onde foi produzido o EPM.
     /// </summary>

@@ -12,7 +12,8 @@ public class PrintQRCodeEndpoint : IEndpoint
         string printerName,
         SerialNumberListViewModel model,
         AppDbContext context,
-        IZPLPrinterService printerService) =>
+        IZPLPrinterService printerService,
+        HttpClient httpClient) =>
     {
         const int LoteTamanho = 6;
 
@@ -22,19 +23,27 @@ public class PrintQRCodeEndpoint : IEndpoint
         {
             "NUCLEO" => await context.SmNucleos
                         .Where(x => x.SmNcNroSerie.StartsWith("N")
-                                    && x.SmNcNroSerie.Contains(formattedNumberOP))
+                                    && x.SmNcNroSerie.Contains(formattedNumberOP)
+                                    && x.SmNcImpressao == false)
                         .Select(x => x.SmNcNroSerie)
                         .ToListAsync<object>(),
             "TRANSFORMADOR" => await context.SmTransformadores
-                .Where(x => x.SmTfNroSerie.StartsWith("T")
-                            && x.SmTfNroSerie.Contains(formattedNumberOP))
-                .Select(x => x.SmTfNroSerie)
-                .ToListAsync<object>(),
+                        .Where(x => x.SmTfNroSerie.StartsWith("T")
+                                    && x.SmTfNroSerie.Contains(formattedNumberOP)
+                                    && x.SmTfImpressao == false)
+                        .Select(x => x.SmTfNroSerie)
+                        .ToListAsync<object>(),
             "EPM" => await context.SmEpms
-                .Where(x => x.SmEpmNroSerie.StartsWith("E")
-                            && x.SmEpmNroSerie.Contains(formattedNumberOP))
-                .Select(x => x.SmEpmNroSerie)
-                .ToListAsync<object>(),
+                        .Where(x => x.SmEpmNroSerie.StartsWith("E")
+                                    && x.SmEpmNroSerie.Contains(formattedNumberOP)
+                                    && x.SmEpmImpressao == false)
+                        .Select(x => x.SmEpmNroSerie)
+                        .ToListAsync<object>(),
+            "PRODUTO" => await context.SmProdutos
+                        .Where(x => x.SmPdNroSerie.Contains(formattedNumberOP)
+                                    && x.SmPdImpressao == false)
+                        .Select(x => x.SmPdNroSerie)
+                        .ToListAsync<object>(),
             _ => null
         };
 
@@ -51,19 +60,38 @@ public class PrintQRCodeEndpoint : IEndpoint
         }
 
         // Dividir os números de série em lotes de 6
-        var lotes = serialNumbers
+        // Garantir que serialNumbers seja uma lista de string
+        var serialNumbersStringList = serialNumbers.Cast<string>().ToList();
+
+        // Criar os lotes como uma lista de listas de string
+        var lotes = serialNumbersStringList
             .Select((numero, index) => new { numero, index })
             .GroupBy(x => x.index / LoteTamanho)
             .Select(group => group.Select(x => x.numero).ToList())
             .ToList();
 
-        // Enviar os lotes para a impressora
+        // Enviar os lotes para a impressora e chamar o outro endpoint
         foreach (var lote in lotes)
         {
+            // Imprimir os QR Codes
             var sucesso = await printerService.PrintQRCodeAsync(printerName, lote);
             if (!sucesso)
             {
-                return Results.StatusCode(500);
+                return Results.BadRequest("Erro ao imprimir o lote.");
+            }
+
+            // Requisição ao endpoint de atualização
+            var response = await httpClient.PutAsJsonAsync("http://localhost:5109/v1/printer", new PrintedModel
+            {
+                ProductName = model.ProductName,
+                SerialNumbers = lote,
+                NroOP = model.NumberOP,
+                UserId = model.UserId
+            });
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return Results.BadRequest("Erro ao atualizar o status de impressão.");
             }
         }
 

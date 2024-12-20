@@ -18,4 +18,6 @@ public class OrderModel
 
     [JsonPropertyName("nomeProduto")]
     public string NomeProduto { get; set; } = string.Empty;
+    [JsonPropertyName("matUsuario")]
+    public int MatUsuario { get; set; }
 }

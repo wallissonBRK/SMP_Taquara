@@ -2,7 +2,7 @@
 
 namespace Presentation.Services.Authentication;
 
-internal interface IAuthService
+public interface IAuthService
 {
     Task<LoginResponse> LoginAsync(LoginDto login);
     Task<string> GetTokenAsync();

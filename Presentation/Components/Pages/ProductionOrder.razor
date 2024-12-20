@@ -1,5 +1,6 @@
 ﻿@page "/OP"
 @using FluentValidation
+@using Microsoft.AspNetCore.Components.Authorization
 @using Presentation.Components.Pages.Dialogs
 @using Presentation.Models
 @using Presentation.Services
@@ -8,6 +9,7 @@
 @inject IOPRequestService _opRequestService
 @inject IPrinterService _printerService
 @inject IDialogService DialogService
+@inject AuthenticationStateProvider AuthenticationStateProvider
 
 <MudThemeProvider @ref="@_mudThemeProvider" Theme="@_SMTheme" @bind-IsDarkMode="@IsDarkMode" />
 
@@ -97,7 +99,10 @@
         if (!result!.Canceled)
         {
             var data = (dynamic)result.Data!;
-            var printer = new PrinterDto { NumberOP = model.Numero, ProductName = model.NomeProduto };
+            var printer = new PrinterDto { NumberOP = model.Numero, UserId = model.MatUsuario };
+
+            printer.ProductName = (bool)data.IsProduction ? "PRODUTO" : model.NomeProduto;
+
 
             await _printerService.PrintQRCodeAsync(printer, data.Printer);
         }
@@ -162,7 +167,7 @@
                         NroOP = model.Numero,
                         ProductName = model.NomeProduto,
                         Quantidade = model.QuantPorLote,
-                        MatUsuario = 1
+                        MatUsuario = model.MatUsuario
                     };
 
                     var lote = await _opRequestService.CreateLot(lotModel);
@@ -203,7 +208,7 @@
                             NroOP = model.Numero,
                             ProductName = model.NomeProduto,
                             Quantidade = model.QuantPorLote,
-                            MatUsuario = 0
+                            MatUsuario = model.MatUsuario
                         };
 
                     var lote = await _opRequestService.CreateLot(lotModel);
@@ -244,13 +249,15 @@
                             NroOP = model.Numero,
                             ProductName = model.NomeProduto,
                             Quantidade = model.QuantPorLote,
-                            MatUsuario = 0
+                            MatUsuario = model.MatUsuario
                         };
 
                     var lote = await _opRequestService.CreateLot(lotModel);
 
                     if (!lote)
                         Snackbar.Add("Erro ao criar Lote");
+
+                    opModel.NomeProduto = string.Empty;
 
                     var existsProduct = await _opRequestService.ExistsProduct(opModel);
 
@@ -293,6 +300,18 @@
         model.QuantPorLote = 0;
     }
 
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            var userId = user.FindFirst("nameid")?.Value;
+            model.MatUsuario = Convert.ToInt32(userId);
+        }
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -300,6 +319,7 @@
             IsDarkMode = await _mudThemeProvider!.GetSystemPreference();
             StateHasChanged();
         }
+        
     }
 
     /// <summary>

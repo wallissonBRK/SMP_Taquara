@@ -1,6 +1,8 @@
 ﻿@page "/OP"
 @using FluentValidation
 @using Microsoft.AspNetCore.Components.Authorization
+@using Newtonsoft.Json
+@using Newtonsoft.Json.Linq
 @using Presentation.Components.Pages.Dialogs
 @using Presentation.Models
 @using Presentation.Services
@@ -52,7 +54,7 @@
                     </MudCardContent>
                 </MudForm>
 
-                <MudCardActions >
+                <MudCardActions>
                     <MudButton Style="@GetButtonStyle()" Variant="Variant.Outlined" Class="ml-2" StartIcon="@Icons.Material.Filled.Print" Disabled="!isOpCreated" OnClick="@OpenPrinterDialog"> Imprimir </MudButton>
                     <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="ml-2" OnClick="@(async () => await Submit())">Cadastrar</MudButton>
                 </MudCardActions>
@@ -146,41 +148,61 @@
 
         if (model.NomeProduto == "NUCLEO")
         {
-            var existsProduct = await _opRequestService.ExistsProduct(opModel);
-
-            if (!existsProduct)
+            try
             {
-                var core = await _opRequestService.CreateOPCore(model.Numero.PadLeft(6, '0'));
+                var existsProduct = await _opRequestService.ExistsProduct(opModel);
 
-                if (!core)
+                if (!existsProduct)
                 {
-                    ClearForm();
-                    Snackbar!.Add("Erro ao criar OP NUCLEO");
+                    var coreList = await _opRequestService.CreateOP<SmNucleo>(model.Numero.PadLeft(6, '0'), "core/Create");
+
+                    if (coreList == null)
+                    {
+                        ClearForm();
+                        Snackbar!.Add("Erro ao criar OP NUCLEO");
+                    }
+                    else
+                    {
+                        Snackbar!.Add("NUCLEO Cadastrado com sucesso!");
+                        isOpCreated = true;
+
+                        var lotModel = new LotModel
+                            {
+                                NroOP = model.Numero,
+                                ProductName = model.NomeProduto,
+                                Quantidade = model.QuantPorLote,
+                                MatUsuario = model.MatUsuario
+                            };
+
+                        var lote = await _opRequestService.CreateLot(lotModel);
+
+                        if (!lote)
+                            Snackbar.Add("Erro ao criar Lote");
+
+                        var coreLot = new ProductLot()
+                            {
+                                NroOP = model.Numero,
+                                ProductName = model.NomeProduto,
+                                Quantity = model.QuantPorLote,
+                                Products = coreList!.Cast<object>().ToList()
+                            };
+
+                        var coreLotCreated = await _opRequestService.AddProductLot(coreLot);
+
+                        if (!coreLotCreated)
+                            Snackbar.Add("Erro ao criar Lote de NUCLEO");
+                    }
                 }
                 else
                 {
-                    Snackbar!.Add("NUCLEO Cadastrado com sucesso!");
+                    Snackbar!.Add("NUCLEO já existe");
                     isOpCreated = true;
-
-                    var lotModel = new LotModel
-                    {
-                        NroOP = model.Numero,
-                        ProductName = model.NomeProduto,
-                        Quantidade = model.QuantPorLote,
-                        MatUsuario = model.MatUsuario
-                    };
-
-                    var lote = await _opRequestService.CreateLot(lotModel);
-
-                    if (!lote)
-                        Snackbar.Add("Erro ao criar Lote");
+                    return;
                 }
             }
-            else
+            catch (Exception ex)
             {
-                Snackbar!.Add("NUCLEO já existe");
-                isOpCreated = true;
-                return;
+                Console.WriteLine(ex.Message);
             }
 
         }
@@ -191,9 +213,9 @@
 
             if (!existsProduct)
             {
-                var trafo = await _opRequestService.CreateOPTrafo(model.Numero.PadLeft(6, '0'));
+                var trafoList = await _opRequestService.CreateOP<SmTransformadore>(model.Numero.PadLeft(6, '0'), "trafo/Create");
 
-                if (!trafo)
+                if (trafoList == null)
                 {
                     ClearForm();
                     Snackbar!.Add("Erro ao criar OP TRANSFORMADOR");
@@ -215,6 +237,19 @@
 
                     if (!lote)
                         Snackbar.Add("Erro ao criar Lote");
+
+                    var trafoLot = new ProductLot()
+                        {
+                            NroOP = model.Numero,
+                            ProductName = model.NomeProduto,
+                            Quantity = model.QuantPorLote,
+                            Products = trafoList!.Cast<object>().ToList()
+                        };
+
+                    var trafoLotCreated = await _opRequestService.AddProductLot(trafoLot);
+
+                    if (!trafoLotCreated)
+                        Snackbar.Add("Erro ao criar Lote de TRAFO");
                 }
             }
             else
@@ -231,9 +266,9 @@
 
             if (!existsEPM)
             {
-                var epm = await _opRequestService.CreateOPEPM(model.Numero.PadLeft(6, '0'));
+                var epmList = await _opRequestService.CreateOP<SmEpm>(model.Numero.PadLeft(6, '0'), "epm/Create");
 
-                if (!epm)
+                if (epmList == null)
                 {
                     ClearForm();
                     Snackbar!.Add("Erro ao criar OP EPM");
@@ -257,18 +292,58 @@
                     if (!lote)
                         Snackbar.Add("Erro ao criar Lote");
 
-                    opModel.NomeProduto = string.Empty;
+                    var epmLot = new ProductLot()
+                        {
+                            NroOP = model.Numero,
+                            ProductName = model.NomeProduto,
+                            Quantity = model.QuantPorLote,
+                            Products = epmList!.Cast<object>().ToList()
+                        };
+
+                    var epmLotCreated = await _opRequestService.AddProductLot(epmLot);
+
+                    if (!epmLotCreated)
+                        Snackbar.Add("Erro ao criar Lote de EPM");
+
+                    model.NomeProduto = "PRODUTO";
+                    opModel.NomeProduto = "PRODUTO";
 
                     var existsProduct = await _opRequestService.ExistsProduct(opModel);
 
                     if (!existsProduct)
                     {
-                        var product = await _opRequestService.CreateOPProduct(model.Numero.PadLeft(6, '0'));
+                        var productList = await _opRequestService.CreateOP<SmProduto>(model.Numero.PadLeft(6, '0'), "product/Create");
 
-                        if (!product)
+                        if (productList == null)
                             Snackbar.Add("Erro ao criar OP Produto");
                         else
                             Snackbar.Add("Produto Cadastrado com sucesso!");
+
+                        var lotProd = new LotModel
+                            {
+                                NroOP = model.Numero,
+                                ProductName = model.NomeProduto,
+                                Quantidade = model.QuantPorLote,
+                                MatUsuario = model.MatUsuario
+                            };
+
+                        var lot = await _opRequestService.CreateLot(lotProd);
+
+                        if (!lot)
+                            Snackbar.Add("Erro ao criar Lote Produto");
+
+                        var coreLot = new ProductLot()
+                            {
+                                NroOP = model.Numero,
+                                ProductName = model.NomeProduto,
+                                Quantity = model.QuantPorLote,
+                                Products = productList!.Cast<object>().ToList()
+                            };
+
+                        var productLotCreated = await _opRequestService.AddProductLot(coreLot);
+
+                        if (!productLotCreated)
+                            Snackbar.Add("Erro ao criar Lote de PRODUTO");
                     }
                     else
                     {
@@ -319,7 +394,7 @@
             IsDarkMode = await _mudThemeProvider!.GetSystemPreference();
             StateHasChanged();
         }
-        
+
     }
 
     /// <summary>

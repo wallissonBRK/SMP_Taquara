@@ -17,6 +17,10 @@ public class CreateLotEndpoint : IEndpoint
             if (!model.IsValid)
                 return Results.BadRequest(model.Notifications);
 
+            var product = model.ProductName == "PRODUTO";
+
+            lote.ProductName = product ? "EPM" : model.ProductName;
+
             var itemOdin = odinCommunication.GetItemOdin(lote.NroOP, lote.ProductName);
 
             if (itemOdin == null)
@@ -33,7 +37,7 @@ public class CreateLotEndpoint : IEndpoint
                                      ? resto // Último lote com o restante
                                      : lote.Quantity),
                                  SmLtNroOp = lote.NroOP,
-                                 SmLtProduto = lote.ProductName,
+                                 SmLtProduto = product ? "PRODUTO" : lote.ProductName,
                                  SmLtNroLoteOdin = itemOdin.LOTE,
                                  SmLtMatUsuario = (short?)lote.MatUsuario,
                                  SmLtDataHora = lote.DataHora
@@ -43,7 +47,7 @@ public class CreateLotEndpoint : IEndpoint
             context.SmLotes.AddRange(lotes);
             await context.SaveChangesAsync();
 
-            return Results.Created($"/v1/lote/{lote}", lote);
+            return Results.Created($"/v1/lote/{lotes}", lotes);
         })
         .Produces<List<SmLote>>(201)
         .Produces(400)

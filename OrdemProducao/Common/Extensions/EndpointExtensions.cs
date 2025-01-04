@@ -52,7 +52,8 @@ public static class EndpointExtensions
 
         endpoints.MapGroup("/v1/lot")
             .WithTags("Lot")
-            .MapEndpoint<CreateLotEndpoint>();
+            .MapEndpoint<CreateLotEndpoint>()
+            .MapEndpoint<AddProductsLot>();
     }
 
     private static IEndpointRouteBuilder MapEndpoint<TEndpoint>(this IEndpointRouteBuilder app)

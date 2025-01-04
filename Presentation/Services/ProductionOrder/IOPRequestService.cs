@@ -4,13 +4,11 @@ namespace Presentation.Services.ProductionOrder;
 
 public interface IOPRequestService
 {
-    Task<bool> CreateOPEPM(string NroOP);
-    Task<bool> CreateOPCore(string NroOP);
-    Task<bool> CreateOPTrafo(string NroOP);
-    Task<bool> CreateOPProduct(string NroOP);
+    Task<List<T>> CreateOP<T>(string NroOP, string endpointSuffix) where T : class;
+    List<T> ConvertToTypedList<T>(List<object> inputList) where T : class;
     Task<bool> CreateOPOrder(OrderModel OPModel);
     Task<bool> ExistsOP(OPModel op);
     Task<bool> ExistsProduct(OPModel op);
     Task<bool> CreateLot(LotModel lot);
-
+    Task<bool> AddProductLot(ProductLot product);
 }

@@ -79,6 +79,9 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.SmEpmMatUsuarioIf)
                 .HasComment("Matricula do usuario que realizou a Inspeção Final.")
                 .HasColumnName("SM_EPM_MatUsuarioIF");
+            entity.Property(e => e.SmEpmNroLote)
+                .HasDefaultValueSql("'0'")
+                .HasColumnName("SM_EPM_NroLote");
             entity.Property(e => e.SmEpmNroSerie)
                 .HasMaxLength(13)
                 .HasDefaultValueSql("'0'")
@@ -161,6 +164,9 @@ public partial class AppDbContext : DbContext
                 .HasDefaultValueSql("'0'")
                 .HasComment("Número da Matricula do usuario que produziu o Nucleo.")
                 .HasColumnName("SM_NC_MatUsuario");
+            entity.Property(e => e.SmNcNroLote)
+                .HasDefaultValueSql("'0'")
+                .HasColumnName("SM_NC_NroLote");
             entity.Property(e => e.SmNcNroSerie)
                 .HasMaxLength(13)
                 .HasComment("Número de Série SM único para os Nucleos, sendo os primeiros 6 digitos o número da OP, próximos 5 digitos sequencial e o último digito verificador.")
@@ -308,6 +314,9 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.SmTfMatUsuarioCm)
                 .HasComment("Matricula do usuario que realizou o Casamento de Modulos.")
                 .HasColumnName("SM_TF_MatUsuarioCM");
+            entity.Property(e => e.SmTfNroLote)
+                .HasDefaultValueSql("'0'")
+                .HasColumnName("SM_TF_NroLote");
             entity.Property(e => e.SmTfNroNucleo)
                 .HasMaxLength(25)
                 .HasComment("Número de série SM do cabo onde será feito o casamento entre o transformador e cabo.")
@@ -323,7 +332,8 @@ public partial class AppDbContext : DbContext
     }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-            => optionsBuilder.UseMySql(Configuration.GetConnectionString("DefaultConnection"),
-            ServerVersion.AutoDetect(Configuration.GetConnectionString("DefaultConnection")));
+    => optionsBuilder.UseMySql(Configuration.GetConnectionString("DefaultConnection"),
+    ServerVersion.AutoDetect(Configuration.GetConnectionString("DefaultConnection")));
+
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
 }

@@ -60,7 +60,7 @@ public class CreateEPMEndpoint : IEndpoint
                 throw;
             }
 
-            return Results.Created($"/v1/epm/{nroOP}", nroOP);
+            return Results.Created($"/v1/epm", epmList);
         })
         .Produces<List<SmEpm>>(201)
         .Produces(400)

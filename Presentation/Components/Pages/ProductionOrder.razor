@@ -364,6 +364,11 @@
         if (form.IsValid && isOpCreated)
         {
             Snackbar!.Add("Ordem de Produção Cadastrada");
+            DialogService.Show<SimpleDialog>("Ordem de Produção Cadastrada com sucesso!", new DialogOptions
+                {
+                    BackdropClick = false,
+                    CloseOnEscapeKey = true
+                });
         }
     }
 

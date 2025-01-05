@@ -9,24 +9,28 @@ public class MatchingProductEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app)
         => app.MapPut("/", async (
-            string nroSerie,
             AppDbContext context,
-            MatchingProductViewModel model) =>
+            MatchingModelViewModel model) =>
         {
-            var smProduct = await context.SmProdutos.Where(p => p.SmPdNroSerie == nroSerie).FirstOrDefaultAsync();
-
-            if (smProduct == null)
-                return Results.NotFound(new { Message = "Produto não encontrado." });
-
-            var product = model.MapTo(smProduct);
+            var product = model.MapTo();
 
             if (!model.IsValid)
                 return Results.BadRequest(model.Notifications);
 
-            var epm = await context.SmEpms.Where(epm => epm.SmEpmNroSerie == model.NroEPM).FirstOrDefaultAsync();
+            var smProduct = await context.SmProdutos.Where(p => p.SmPdNroSerie == model.NroSerie).FirstOrDefaultAsync();
+
+            if (smProduct == null)
+                return Results.NotFound(new { Message = "Produto não encontrado." });
+
+            var epm = await context.SmEpms.Where(epm => epm.SmEpmNroSerie == model.NroModulo1).FirstOrDefaultAsync();
 
             if (epm == null)
                 return Results.NotFound(new { Message = "EPM fornecido não encontrado." });
+
+            smProduct.SmPdNroEpm = epm.SmEpmNroSerie;
+            smProduct.SmPdCasModulo = true;
+            smProduct.SmPdDataHoraCm = model.DataHoraCM;
+            smProduct.SmPdMatUsuarioCm = (short?)model.MatUsuarioCM;
 
             await context.SaveChangesAsync();
             return Results.Ok(new { Message = "Produto casado com sucesso." });

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using MudBlazor.Services;
 using Presentation.Services;
 using Presentation.Services.Authentication;
+using Presentation.Services.Matching;
 using Presentation.Services.Printer;
 using Presentation.Services.ProductionOrder;
 
@@ -36,6 +37,7 @@ public static class MauiProgram
         builder.Services.AddScoped<IAuthService, AuthService>();
         builder.Services.AddScoped<IOPRequestService, OPRequestService>();
         builder.Services.AddSingleton<IPrinterService, PrinterService>();
+        builder.Services.AddScoped<IMatchingRequestService, MatchingRequestService>();
         builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthenticationStateProvider>();
         // Registro do HttpClient com BaseAddress
         builder.Services.AddScoped<HttpClient>();

@@ -18,7 +18,7 @@ else if (isUserLoggedIn)
     <MudLayout>
         <MudAppBar>
             <MudIconButton Icon="@Icons.Material.Filled.Menu" Style="@($"color:{Colors.Shades.White};")" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
-            <MudText>Licença de Software - Star Measure</MudText>
+            <MudText>Star Measure</MudText>
             <MudImage Src="Images/ImagemSM2.png"
                       Alt="Logo Star Measure"
                       Elevation="25"
@@ -32,7 +32,7 @@ else if (isUserLoggedIn)
 }
 
 <MudMainContent>
-    <MudContainer MaxWidth="MaxWidth.Medium" Class="align-center" Style="min-height: 100vh;">
+    <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="align-center" Style="min-height: 100vh;">
         @Body
     </MudContainer>
 </MudMainContent>
@@ -41,27 +41,29 @@ else if (isUserLoggedIn)
     private SMTheme _SMTheme = new SMTheme();
     bool _drawerOpen = true;
     private bool _isDarkMode;
-    private MudThemeProvider _mudThemeProvider;
+    private MudThemeProvider? _mudThemeProvider;
 
     private bool isLoading = true;
     private bool isUserLoggedIn;
 
     protected override async Task OnInitializedAsync()
     {
-        authService.AuthenticationStateChanged += OnAuthenticationStateChanged;
+        authService.AuthenticationStateChanged += async () => await OnAuthenticationStateChanged();
         isUserLoggedIn = await authService.IsUserAuthenticated();
+
+        if (!isUserLoggedIn)
+        {
+            await authService.WaitForAuthenticationStateChangedAsync();
+            isUserLoggedIn = await authService.IsUserAuthenticated();
+        }
+
         isLoading = false;
     }
 
-    private async void OnAuthenticationStateChanged()
+    private async Task OnAuthenticationStateChanged()
     {
         isUserLoggedIn = await authService.IsUserAuthenticated();
-        StateHasChanged(); // Atualiza o componente
-    }
-
-    public void Dispose()
-    {
-        authService.AuthenticationStateChanged -= OnAuthenticationStateChanged;
+        await InvokeAsync(StateHasChanged); // Garante a atualização segura do componente no contexto do Blazor
     }
 
     void DrawerToggle()

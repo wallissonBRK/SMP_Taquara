@@ -7,7 +7,8 @@ namespace PrinterService.Common.ViewModels;
 public class SerialNumberListViewModel : Notifiable<Notification>
 {
     public required string NumberOP { get; set; }
-    public required string PrefixProduct { get; set; }
+    public required string ProductName { get; set; }
+    public int UserId { get; set; }
 
     public PrinterModel MapTo()
     {
@@ -17,7 +18,7 @@ public class SerialNumberListViewModel : Notifiable<Notification>
 
         return new PrinterModel
         {
-            PrefixNumber = PrefixProduct,
+            PrefixNumber = ProductName,
             NumberOP = NumberOP
         };
     }
@@ -26,5 +27,6 @@ public class SerialNumberListViewModel : Notifiable<Notification>
             new Contract<Notification>()
                 .Requires()
                 .IsNotEmpty(NumberOP, "NumberOP")
-                .IsNotEmpty(PrefixProduct.ToString(), "PrefixProduct");
+                .IsNotEmpty(ProductName, "PrefixProduct")
+                .IsGreaterThan(UserId, 0, "O Id do Usuario deve ser maior que 0");
 }

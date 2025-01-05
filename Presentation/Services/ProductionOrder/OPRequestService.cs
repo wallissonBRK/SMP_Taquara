@@ -1,4 +1,6 @@
-﻿using Presentation.Models;
+﻿using Newtonsoft.Json;
+using Presentation.Models;
+using Presentation.Services;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
@@ -15,64 +17,61 @@ public class OPRequestService : IOPRequestService
         _httpClient = httpClient;
     }
 
-    public async Task<bool> CreateOPCore(string NroOP) =>
-        await GenericEndpoint(NroOP, "core/Create");
-
-    public async Task<bool> CreateOPEPM(string NroOP) =>
-        await GenericEndpoint(NroOP, "epm/Create");
-
-    public async Task<bool> CreateOPTrafo(string NroOP) =>
-        await GenericEndpoint(NroOP, "trafo/Create");
-
-    public async Task<bool> CreateOPProduct(string NroOP) =>
-        await GenericEndpoint(NroOP, "product/Create");
-
-    public async Task<bool> CreateOPOrder(OrderModel OPModel)
+    public async Task<List<T>> CreateOP<T>(string NroOP, string endpointSuffix) where T : class
     {
-        // Recupera o token JWT do armazenamento seguro
-        var token = await SecureStorage.Default.GetAsync("jwt_token");
+        var response = await GenericOPEndpoint(NroOP, endpointSuffix);
 
-        if (string.IsNullOrEmpty(token))
-        {
-            Console.WriteLine("Token JWT não encontrado.");
-            return false;
-        }
+        if (!string.IsNullOrWhiteSpace(response.ToString()))
+            return ConvertToTypedList<T>(response);
 
-        // Configura o conteúdo da requisição
-        var requestData = new { OPModel };
-        var jsonContent = new StringContent(
-            JsonSerializer.Serialize(requestData),
-            Encoding.UTF8,
-            "application/json"
-        );
-
-        try
-        {
-            // Configura o cabeçalho de autorização com o token
-            _httpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", token);
-
-            // Envia a requisição POST
-            var response = await _httpClient.PostAsync(ApiOPEndpoint + "", jsonContent);
-
-            // Retorna true se a resposta for sucesso (status 2xx)
-            if (response.IsSuccessStatusCode)
-            {
-                Console.WriteLine("Requisição bem-sucedida.");
-                return true;
-            }
-
-            Console.WriteLine($"Erro na requisição: {response.StatusCode}");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Erro ao enviar a requisição: {ex.Message}");
-        }
-
-        return false;
+        return new List<T>();
     }
 
-    private async Task<bool> GenericEndpoint(string NroOP, string UrlEndpoint)
+    public List<T> ConvertToTypedList<T>(List<object> inputList) where T : class
+    {
+        // Inicializa a lista genérica
+        var result = new List<T>();
+
+        foreach (var item in inputList)
+        {
+            try
+            {
+                // Converte o objeto para string JSON
+                string json = JsonConvert.SerializeObject(item);
+
+                // Desserializa o JSON para um objeto do tipo T
+                var typedObject = JsonConvert.DeserializeObject<T>(json);
+
+                if (typedObject != null)
+                {
+                    result.Add(typedObject);
+                }
+            }
+            catch (System.Text.Json.JsonException ex)
+            {
+                Console.WriteLine($"Erro ao desserializar o objeto: {ex.Message}");
+            }
+        }
+
+        return result;
+    }
+
+    public async Task<bool> CreateLot(LotModel lot) =>
+        await GenericEndpointService.GenericEndpointObject(lot, ApiOPEndpoint + "lot/Create", _httpClient);
+
+    public async Task<bool> AddProductLot(ProductLot product) =>
+        await GenericEndpointService.GenericPutEndpointObject(product, ApiOPEndpoint + "lot/Add", _httpClient);
+
+    public async Task<bool> ExistsOP(OPModel op) =>
+        await GenericEndpointService.GenericEndpointObject(op, ApiOPEndpoint + "op/exists/", _httpClient);
+
+    public async Task<bool> ExistsProduct(OPModel op) =>
+        await GenericEndpointService.GenericEndpointObject(op, ApiOPEndpoint + "product/exists/", _httpClient);
+
+    public async Task<bool> CreateOPOrder(OrderModel OPModel) =>
+        await GenericEndpointService.GenericEndpointObject(OPModel, ApiOPEndpoint + "op/Create", _httpClient);
+
+    private static async Task<List<object>> GenericOPEndpoint(string NroOP, string UrlEndpoint)
     {
         // Recupera o token JWT do armazenamento seguro
         var token = await SecureStorage.Default.GetAsync("jwt_token");
@@ -80,13 +79,13 @@ public class OPRequestService : IOPRequestService
         if (string.IsNullOrEmpty(token))
         {
             Console.WriteLine("Token JWT não encontrado.");
-            return false;
+            return new List<object>();
         }
 
         // Configura o conteúdo da requisição
         var requestData = new { NroOP };
         var jsonContent = new StringContent(
-            JsonSerializer.Serialize(requestData),
+            System.Text.Json.JsonSerializer.Serialize(requestData),
             Encoding.UTF8,
             "application/json"
         );
@@ -94,10 +93,10 @@ public class OPRequestService : IOPRequestService
         try
         {
             var handler = new HttpClientHandler
-                {
-                    ServerCertificateCustomValidationCallback =
+            {
+                ServerCertificateCustomValidationCallback =
                     (message, cert, chain, errors) => true
-                };
+            };
 
             var _httpClient = new HttpClient(handler);
             // Configura o cabeçalho de autorização com o token
@@ -111,16 +110,20 @@ public class OPRequestService : IOPRequestService
             if (response.IsSuccessStatusCode)
             {
                 Console.WriteLine("Requisição bem-sucedida.");
-                return true;
+                var jsonString = await response.Content.ReadAsStringAsync();
+
+                // Supondo que a resposta seja uma lista de objetos Product
+                var produtos = JsonConvert.DeserializeObject<List<object>>(jsonString);
+                return produtos!;
             }
 
             Console.WriteLine($"Erro na requisição: {response.StatusCode}");
         }
-        catch (Exception ex)
+        catch (HttpRequestException ex)
         {
             Console.WriteLine($"Erro ao enviar a requisição: {ex.Message}");
         }
 
-        return false;
+        return new List<object>();
     }
 }

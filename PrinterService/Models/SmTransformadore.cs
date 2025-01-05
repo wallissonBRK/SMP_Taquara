@@ -20,6 +20,8 @@ public partial class SmTransformadore
     /// </summary>
     public string SmTfNroSerie { get; set; }
 
+    public bool? SmTfImpressao { get; set; }
+
     /// <summary>
     /// Número da estação onde foi produzido o transformador.
     /// </summary>

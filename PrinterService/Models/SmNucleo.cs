@@ -20,6 +20,8 @@ public partial class SmNucleo
     /// </summary>
     public string SmNcNroSerie { get; set; }
 
+    public bool? SmNcImpressao { get; set; }
+
     /// <summary>
     /// Número da estação onde foi produzido o Nucleo.
     /// </summary>

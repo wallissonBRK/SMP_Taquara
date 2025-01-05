@@ -60,7 +60,7 @@ public class CreateCoreEndpoint : IEndpoint
                 throw;
             }
 
-            return Results.Created($"/v1/core/{nroOP}", nroOP);
+            return Results.Created($"/v1/core", coreList);
         })
         .Produces<List<SmNucleo>>(201)
         .Produces(400)

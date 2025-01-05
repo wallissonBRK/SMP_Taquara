@@ -2,7 +2,7 @@
 
 namespace Presentation.Services.Authentication;
 
-internal interface IAuthService
+public interface IAuthService
 {
     Task<LoginResponse> LoginAsync(LoginDto login);
     Task<string> GetTokenAsync();
@@ -10,5 +10,7 @@ internal interface IAuthService
     Task<bool> ValidationToken(string token);
     Task<bool> IsUserAuthenticated();
 
-    public event Action? AuthenticationStateChanged;
+    public event Func<Task> AuthenticationStateChanged;
+    Task<bool> WaitForAuthenticationStateChangedAsync();
+    void NotifyAuthenticationStateChanged();
 }

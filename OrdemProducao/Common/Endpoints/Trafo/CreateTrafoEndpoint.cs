@@ -60,7 +60,7 @@ public class CreateTrafoEndpoint : IEndpoint
                 throw;
             }
 
-            return Results.Created($"/v1/trafo/{nroOP}", nroOP);
+            return Results.Created($"/v1/trafo", trafoList);
         })
         .Produces<List<SmTransformadore>>(201)
         .Produces(400)

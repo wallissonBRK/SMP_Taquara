@@ -20,7 +20,9 @@ public static class EndpointExtensions
         endpoints.MapGroup("/v1/printer")
             .WithTags("Printer")
             //.RequireAuthorization()
-            .MapEndpoint<CorePrintQRCodeEndpoint>();
+            .MapEndpoint<PrintQRCodeEndpoint>()
+            .MapEndpoint<PrintedProductEndpoint>();
+
 
     }
 

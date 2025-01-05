@@ -35,6 +35,8 @@ public partial class SmLote
     /// </summary>
     public string SmLtNroOp { get; set; }
 
+    public string SmLtProduto { get; set; }
+
     /// <summary>
     /// Matricula do usuario que realizou o cadastro do Lote.
     /// </summary>

@@ -8,7 +8,7 @@ namespace CasamentoModulos.Models;
 /// <summary>
 /// Tabela onde é armazenada as informações dos transformadores produzidos na filial de Taquara.
 /// </summary>
-public partial class SmTransformador
+public partial class SmTransformadore
 {
     /// <summary>
     /// Identificador unico para registro dos transformadores.
@@ -19,6 +19,8 @@ public partial class SmTransformador
     /// Número de Série SM único para os transformadores, sendo os primeiros 6 digitos o número da OP, próximos 5 digitos sequencial e o último digito verificador.
     /// </summary>
     public string SmTfNroSerie { get; set; }
+
+    public short? SmTfNroLote { get; set; }
 
     /// <summary>
     /// Número da estação onde foi produzido o transformador.

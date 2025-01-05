@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 
 namespace CasamentoModulos.Models;
 
@@ -23,7 +24,7 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<SmProduto> SmProdutos { get; set; }
 
-    public virtual DbSet<SmTransformador> SmTransformadores { get; set; }
+    public virtual DbSet<SmTransformadore> SmTransformadores { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -74,6 +75,9 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.SmEpmMatUsuarioIf)
                 .HasComment("Matricula do usuario que realizou a Inspeção Final.")
                 .HasColumnName("SM_EPM_MatUsuarioIF");
+            entity.Property(e => e.SmEpmNroLote)
+                .HasDefaultValueSql("'0'")
+                .HasColumnName("SM_EPM_NroLote");
             entity.Property(e => e.SmEpmNroSerie)
                 .HasMaxLength(13)
                 .HasDefaultValueSql("'0'")
@@ -114,6 +118,9 @@ public partial class AppDbContext : DbContext
                 .HasDefaultValueSql("'0'")
                 .HasComment("Número da Matricula do usuario que produziu o Nucleo.")
                 .HasColumnName("SM_NC_MatUsuario");
+            entity.Property(e => e.SmNcNroLote)
+                .HasDefaultValueSql("'0'")
+                .HasColumnName("SM_NC_NroLote");
             entity.Property(e => e.SmNcNroSerie)
                 .HasMaxLength(13)
                 .HasComment("Número de Série SM único para os Nucleos, sendo os primeiros 6 digitos o número da OP, próximos 5 digitos sequencial e o último digito verificador.")
@@ -137,6 +144,9 @@ public partial class AppDbContext : DbContext
                 .HasComment("Data e hora que foi realizado o Casamento de Modulos.")
                 .HasColumnType("datetime")
                 .HasColumnName("SM_PD_DataHoraCM");
+            entity.Property(e => e.SmPdDataHoraIf)
+                .HasColumnType("datetime")
+                .HasColumnName("SM_PD_DataHoraIF");
             entity.Property(e => e.SmPdDataHoraResina)
                 .HasComment("Data e hora que foi realizado a Resinagem no produto.")
                 .HasColumnType("datetime")
@@ -144,6 +154,10 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.SmPdImpressao)
                 .HasDefaultValueSql("'0'")
                 .HasColumnName("SM_PD_Impressao");
+            entity.Property(e => e.SmPdInspFinalOk)
+                .HasDefaultValueSql("'0'")
+                .HasColumnName("SM_PD_InspFinalOK");
+            entity.Property(e => e.SmPdMatUsuIf).HasColumnName("SM_PD_MatUsuIF");
             entity.Property(e => e.SmPdMatUsuarioCm)
                 .HasComment("Matricula do usuario que realizou o Casamento de Modulos.")
                 .HasColumnName("SM_PD_MatUsuarioCM");
@@ -172,7 +186,7 @@ public partial class AppDbContext : DbContext
                 .HasColumnName("SM_PD_StsTenAplicada");
         });
 
-        modelBuilder.Entity<SmTransformador>(entity =>
+        modelBuilder.Entity<SmTransformadore>(entity =>
         {
             entity.HasKey(e => e.SmTfId).HasName("PRIMARY");
 
@@ -204,6 +218,9 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.SmTfMatUsuarioCm)
                 .HasComment("Matricula do usuario que realizou o Casamento de Modulos.")
                 .HasColumnName("SM_TF_MatUsuarioCM");
+            entity.Property(e => e.SmTfNroLote)
+                .HasDefaultValueSql("'0'")
+                .HasColumnName("SM_TF_NroLote");
             entity.Property(e => e.SmTfNroNucleo)
                 .HasMaxLength(25)
                 .HasComment("Número de série SM do cabo onde será feito o casamento entre o transformador e cabo.")
@@ -217,7 +234,6 @@ public partial class AppDbContext : DbContext
 
         OnModelCreatingPartial(modelBuilder);
     }
-
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     => optionsBuilder.UseMySql(Configuration.GetConnectionString("DefaultConnection"),
     ServerVersion.AutoDetect(Configuration.GetConnectionString("DefaultConnection")));

@@ -7,7 +7,7 @@ namespace Resinagem.Common.ViewModels;
 public class ResiningTrafoViewModel : Notifiable<Notification>
 {
     public required string NroSerie { get; set; }
-    public int StsResina { get; set; } = 1;
+    public int StsResina { get; set; } = 10;
     public DateTime DataHora { get; set; } = DateTime.Now;
     public int MatUsuario { get; set; }
 

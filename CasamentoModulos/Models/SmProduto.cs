@@ -66,4 +66,10 @@ public partial class SmProduto
     /// Status para marcar o progresso do teste de Tensão Aplicada, 3 para produtos a serem testados e 10 para produtos aprovados.
     /// </summary>
     public byte? SmPdStsTenAplicada { get; set; }
+
+    public bool? SmPdInspFinalOk { get; set; }
+
+    public DateTime? SmPdDataHoraIf { get; set; }
+
+    public short? SmPdMatUsuIf { get; set; }
 }

@@ -44,6 +44,9 @@ public partial class AppDbContext : DbContext
                 .HasComment("Data e hora que foi realizado o Casamento de Modulos.")
                 .HasColumnType("datetime")
                 .HasColumnName("SM_PD_DataHoraCM");
+            entity.Property(e => e.SmPdDataHoraIf)
+                .HasColumnType("datetime")
+                .HasColumnName("SM_PD_DataHoraIF");
             entity.Property(e => e.SmPdDataHoraResina)
                 .HasComment("Data e hora que foi realizado a Resinagem no produto.")
                 .HasColumnType("datetime")
@@ -51,6 +54,10 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.SmPdImpressao)
                 .HasDefaultValueSql("'0'")
                 .HasColumnName("SM_PD_Impressao");
+            entity.Property(e => e.SmPdInspFinalOk)
+                .HasDefaultValueSql("'0'")
+                .HasColumnName("SM_PD_InspFinalOK");
+            entity.Property(e => e.SmPdMatUsuIf).HasColumnName("SM_PD_MatUsuIF");
             entity.Property(e => e.SmPdMatUsuarioCm)
                 .HasComment("Matricula do usuario que realizou o Casamento de Modulos.")
                 .HasColumnName("SM_PD_MatUsuarioCM");
@@ -70,11 +77,11 @@ public partial class AppDbContext : DbContext
                 .HasComment("Número de Série SM único para os Cabos, sendo os primeiros 6 digitos o número da OP, próximos 5 digitos sequencial e o último digito verificador.")
                 .HasColumnName("SM_PD_NroSerie");
             entity.Property(e => e.SmPdStsResina)
-                .HasDefaultValueSql("'0'")
+                .HasDefaultValueSql("'3'")
                 .HasComment("Status para marcar o progresso da etapa de Resinagem, 3 para produtos a serem resinados e 10 para produtos já resinados.")
                 .HasColumnName("SM_PD_StsResina");
             entity.Property(e => e.SmPdStsTenAplicada)
-                .HasDefaultValueSql("'0'")
+                .HasDefaultValueSql("'3'")
                 .HasComment("Status para marcar o progresso do teste de Tensão Aplicada, 3 para produtos a serem testados e 10 para produtos aprovados.")
                 .HasColumnName("SM_PD_StsTenAplicada");
         });
@@ -111,6 +118,9 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.SmTfMatUsuarioCm)
                 .HasComment("Matricula do usuario que realizou o Casamento de Modulos.")
                 .HasColumnName("SM_TF_MatUsuarioCM");
+            entity.Property(e => e.SmTfNroLote)
+                .HasDefaultValueSql("'0'")
+                .HasColumnName("SM_TF_NroLote");
             entity.Property(e => e.SmTfNroNucleo)
                 .HasMaxLength(25)
                 .HasComment("Número de série SM do cabo onde será feito o casamento entre o transformador e cabo.")
@@ -124,7 +134,6 @@ public partial class AppDbContext : DbContext
 
         OnModelCreatingPartial(modelBuilder);
     }
-
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     => optionsBuilder.UseMySql(Configuration.GetConnectionString("DefaultConnection"),
     ServerVersion.AutoDetect(Configuration.GetConnectionString("DefaultConnection")));

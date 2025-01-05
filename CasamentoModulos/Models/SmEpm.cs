@@ -25,6 +25,8 @@ public partial class SmEpm
     /// </summary>
     public byte? SmEpmEstacao { get; set; }
 
+    public short? SmEpmNroLote { get; set; }
+
     /// <summary>
     /// Número da Matricula do usuario que produziu o EPM.
     /// </summary>

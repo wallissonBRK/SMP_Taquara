@@ -2,7 +2,6 @@
 #nullable disable
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using Microsoft.EntityFrameworkCore;
 
 namespace OrdemProducao.Models;
@@ -247,6 +246,9 @@ public partial class AppDbContext : DbContext
                 .HasComment("Data e hora que foi realizado o Casamento de Modulos.")
                 .HasColumnType("datetime")
                 .HasColumnName("SM_PD_DataHoraCM");
+            entity.Property(e => e.SmPdDataHoraIf)
+                .HasColumnType("datetime")
+                .HasColumnName("SM_PD_DataHoraIF");
             entity.Property(e => e.SmPdDataHoraResina)
                 .HasComment("Data e hora que foi realizado a Resinagem no produto.")
                 .HasColumnType("datetime")
@@ -254,6 +256,10 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.SmPdImpressao)
                 .HasDefaultValueSql("'0'")
                 .HasColumnName("SM_PD_Impressao");
+            entity.Property(e => e.SmPdInspFinalOk)
+                .HasDefaultValueSql("'0'")
+                .HasColumnName("SM_PD_InspFinalOK");
+            entity.Property(e => e.SmPdMatUsuIf).HasColumnName("SM_PD_MatUsuIF");
             entity.Property(e => e.SmPdMatUsuarioCm)
                 .HasComment("Matricula do usuario que realizou o Casamento de Modulos.")
                 .HasColumnName("SM_PD_MatUsuarioCM");
@@ -330,7 +336,6 @@ public partial class AppDbContext : DbContext
 
         OnModelCreatingPartial(modelBuilder);
     }
-
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     => optionsBuilder.UseMySql(Configuration.GetConnectionString("DefaultConnection"),
     ServerVersion.AutoDetect(Configuration.GetConnectionString("DefaultConnection")));

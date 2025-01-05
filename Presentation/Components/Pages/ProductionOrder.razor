@@ -1,0 +1,430 @@
+﻿@page "/OP"
+@using FluentValidation
+@using Microsoft.AspNetCore.Components.Authorization
+@using Newtonsoft.Json
+@using Newtonsoft.Json.Linq
+@using Presentation.Components.Pages.Dialogs
+@using Presentation.Models
+@using Presentation.Services
+@using Presentation.Services.Printer
+@using Presentation.Services.ProductionOrder
+@inject IOPRequestService _opRequestService
+@inject IPrinterService _printerService
+@inject IDialogService DialogService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<MudThemeProvider @ref="@_mudThemeProvider" Theme="@_SMTheme" @bind-IsDarkMode="@IsDarkMode" />
+
+<MudContainer Class="mud-width-full">
+    <MudGrid Justify="Justify.Center" AlignItems="AlignItems.Center" Style="height: 100vh;">
+        <MudItem xs="12" sm="7">
+            <MudCard>
+                <MudForm Model="@model" @ref="@form" Validation="@(orderValidator.ValidateValue)" ValidationDelay="0">
+                    <MudCardContent>
+                        <MudTextField @bind-Value="model.Numero"
+                                      For="@(() => model.Numero)"
+                                      Immediate="true"
+                                      Label="Numero da OP" />
+
+                        <MudStack Row Class="mud-width-full">
+                            <MudStack Style="width: 100%">
+                                <MudSelect @bind-Value="model.NomeProduto"
+                                           For="@(() => model.NomeProduto)"
+                                           Variant="Variant.Text"
+                                           Label="Selecione o Produto">
+                                    @foreach (var name in _productsNames)
+                                    {
+                                        <MudSelectItem Value="name">
+                                            @name
+                                        </MudSelectItem>
+                                    }
+                                </MudSelect>
+                            </MudStack>
+                        </MudStack>
+
+                        <MudTextField @bind-Value="model.Frequencia"
+                                      For="@(() => model.Frequencia)"
+                                      Immediate="true"
+                                      Label="Frequencia" />
+
+                        <MudTextField @bind-Value="model.QuantPorLote"
+                                      For="@(() => model.QuantPorLote)"
+                                      Immediate="true"
+                                      Label="Quantidade Por Lote" />
+                    </MudCardContent>
+                </MudForm>
+
+                <MudCardActions>
+                    <MudButton Style="@GetButtonStyle()" Variant="Variant.Outlined" Class="ml-2" StartIcon="@Icons.Material.Filled.Print" Disabled="!isOpCreated" OnClick="@OpenPrinterDialog"> Imprimir </MudButton>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="ml-2" OnClick="@(async () => await Submit())">Cadastrar</MudButton>
+                </MudCardActions>
+            </MudCard>
+        </MudItem>
+    </MudGrid>
+</MudContainer>
+@code {
+    private SMTheme _SMTheme = new SMTheme();
+    private MudThemeProvider? _mudThemeProvider;
+
+    public bool IsDarkMode { get; set; } // Indica se o tema está no modo escuro
+
+    private bool isOpCreated = false;
+
+    [Inject] ISnackbar? Snackbar { get; set; }
+
+    MudForm? form;
+
+    OrderModelFluentValidator orderValidator = new OrderModelFluentValidator();
+
+    OrderModel model = new()
+        {
+            Numero = string.Empty,
+            NomeProduto = string.Empty,
+            Frequencia = 0,
+            QuantPorLote = 0
+        };
+
+    OPModel? opModel;
+
+    private string[] _productsNames =
+    {
+        "NUCLEO", "TRANSFORMADOR", "EPM"
+    };
+
+    private async Task OpenPrinterDialog()
+    {
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        var dialog = DialogService.Show<PrinterDialog>("Selecionar Impressora", options);
+
+        var result = await dialog.Result;
+
+        if (!result!.Canceled)
+        {
+            var data = (dynamic)result.Data!;
+            var printer = new PrinterDto { NumberOP = model.Numero, UserId = model.MatUsuario };
+
+            printer.ProductName = (bool)data.IsProduction ? "PRODUTO" : model.NomeProduto;
+
+
+            await _printerService.PrintQRCodeAsync(printer, data.Printer);
+        }
+    }
+
+    private string GetButtonStyle()
+    {
+        return IsDarkMode
+            ? "color: white; border-color: white;"  // Estilo para modo escuro
+            : "color: black; border-color: black;"; // Estilo para modo claro
+    }
+
+    private async Task Submit()
+    {
+        opModel = new()
+            {
+                NroOP = model.Numero,
+                NomeProduto = model.NomeProduto
+            };
+
+        await form!.Validate();
+
+        var existsOp = await _opRequestService.ExistsOP(opModel);
+
+        if (!existsOp)
+        {
+            var op = await _opRequestService.CreateOPOrder(model);
+
+            if (!op)
+            {
+                ClearForm();
+                Snackbar!.Add("Erro ao criar OP");
+                return;
+            }
+        }
+        else
+        {
+            Snackbar!.Add("OP já existe");
+            return;
+        }
+
+        if (model.NomeProduto == "NUCLEO")
+        {
+            try
+            {
+                var existsProduct = await _opRequestService.ExistsProduct(opModel);
+
+                if (!existsProduct)
+                {
+                    var coreList = await _opRequestService.CreateOP<SmNucleo>(model.Numero.PadLeft(6, '0'), "core/Create");
+
+                    if (coreList == null)
+                    {
+                        ClearForm();
+                        Snackbar!.Add("Erro ao criar OP NUCLEO");
+                    }
+                    else
+                    {
+                        Snackbar!.Add("NUCLEO Cadastrado com sucesso!");
+                        isOpCreated = true;
+
+                        var lotModel = new LotModel
+                            {
+                                NroOP = model.Numero,
+                                ProductName = model.NomeProduto,
+                                Quantidade = model.QuantPorLote,
+                                MatUsuario = model.MatUsuario
+                            };
+
+                        var lote = await _opRequestService.CreateLot(lotModel);
+
+                        if (!lote)
+                            Snackbar.Add("Erro ao criar Lote");
+
+                        var coreLot = new ProductLot()
+                            {
+                                NroOP = model.Numero,
+                                ProductName = model.NomeProduto,
+                                Quantity = model.QuantPorLote,
+                                Products = coreList!.Cast<object>().ToList()
+                            };
+
+                        var coreLotCreated = await _opRequestService.AddProductLot(coreLot);
+
+                        if (!coreLotCreated)
+                            Snackbar.Add("Erro ao criar Lote de NUCLEO");
+                    }
+                }
+                else
+                {
+                    Snackbar!.Add("NUCLEO já existe");
+                    isOpCreated = true;
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+
+        }
+
+        if (model.NomeProduto == "TRANSFORMADOR")
+        {
+            var existsProduct = await _opRequestService.ExistsProduct(opModel);
+
+            if (!existsProduct)
+            {
+                var trafoList = await _opRequestService.CreateOP<SmTransformadore>(model.Numero.PadLeft(6, '0'), "trafo/Create");
+
+                if (trafoList == null)
+                {
+                    ClearForm();
+                    Snackbar!.Add("Erro ao criar OP TRANSFORMADOR");
+                }
+                else
+                {
+                    Snackbar!.Add("TRANSFORMADOR Cadastrado com sucesso!");
+                    isOpCreated = true;
+
+                    var lotModel = new LotModel
+                        {
+                            NroOP = model.Numero,
+                            ProductName = model.NomeProduto,
+                            Quantidade = model.QuantPorLote,
+                            MatUsuario = model.MatUsuario
+                        };
+
+                    var lote = await _opRequestService.CreateLot(lotModel);
+
+                    if (!lote)
+                        Snackbar.Add("Erro ao criar Lote");
+
+                    var trafoLot = new ProductLot()
+                        {
+                            NroOP = model.Numero,
+                            ProductName = model.NomeProduto,
+                            Quantity = model.QuantPorLote,
+                            Products = trafoList!.Cast<object>().ToList()
+                        };
+
+                    var trafoLotCreated = await _opRequestService.AddProductLot(trafoLot);
+
+                    if (!trafoLotCreated)
+                        Snackbar.Add("Erro ao criar Lote de TRAFO");
+                }
+            }
+            else
+            {
+                Snackbar!.Add("TRANSFORMADOR já existe");
+                isOpCreated = true;
+                return;
+            }
+        }
+
+        if (model.NomeProduto == "EPM")
+        {
+            var existsEPM = await _opRequestService.ExistsProduct(opModel);
+
+            if (!existsEPM)
+            {
+                var epmList = await _opRequestService.CreateOP<SmEpm>(model.Numero.PadLeft(6, '0'), "epm/Create");
+
+                if (epmList == null)
+                {
+                    ClearForm();
+                    Snackbar!.Add("Erro ao criar OP EPM");
+                }
+
+                else
+                {
+                    Snackbar!.Add("EPM Cadastrado com sucesso!");
+                    isOpCreated = true;
+
+                    var lotModel = new LotModel
+                        {
+                            NroOP = model.Numero,
+                            ProductName = model.NomeProduto,
+                            Quantidade = model.QuantPorLote,
+                            MatUsuario = model.MatUsuario
+                        };
+
+                    var lote = await _opRequestService.CreateLot(lotModel);
+
+                    if (!lote)
+                        Snackbar.Add("Erro ao criar Lote");
+
+                    var epmLot = new ProductLot()
+                        {
+                            NroOP = model.Numero,
+                            ProductName = model.NomeProduto,
+                            Quantity = model.QuantPorLote,
+                            Products = epmList!.Cast<object>().ToList()
+                        };
+
+                    var epmLotCreated = await _opRequestService.AddProductLot(epmLot);
+
+                    if (!epmLotCreated)
+                        Snackbar.Add("Erro ao criar Lote de EPM");
+
+                    model.NomeProduto = "PRODUTO";
+                    opModel.NomeProduto = "PRODUTO";
+
+                    var existsProduct = await _opRequestService.ExistsProduct(opModel);
+
+                    if (!existsProduct)
+                    {
+                        var productList = await _opRequestService.CreateOP<SmProduto>(model.Numero.PadLeft(6, '0'), "product/Create");
+
+                        if (productList == null)
+                            Snackbar.Add("Erro ao criar OP Produto");
+                        else
+                            Snackbar.Add("Produto Cadastrado com sucesso!");
+
+                        var lotProd = new LotModel
+                            {
+                                NroOP = model.Numero,
+                                ProductName = model.NomeProduto,
+                                Quantidade = model.QuantPorLote,
+                                MatUsuario = model.MatUsuario
+                            };
+
+                        var lot = await _opRequestService.CreateLot(lotProd);
+
+                        if (!lot)
+                            Snackbar.Add("Erro ao criar Lote Produto");
+
+                        var coreLot = new ProductLot()
+                            {
+                                NroOP = model.Numero,
+                                ProductName = model.NomeProduto,
+                                Quantity = model.QuantPorLote,
+                                Products = productList!.Cast<object>().ToList()
+                            };
+
+                        var productLotCreated = await _opRequestService.AddProductLot(coreLot);
+
+                        if (!productLotCreated)
+                            Snackbar.Add("Erro ao criar Lote de PRODUTO");
+                    }
+                    else
+                    {
+                        ClearForm();
+                        Snackbar.Add("Erro ao criar OP EPM");
+                    }
+
+                }
+            }
+            else
+            {
+                Snackbar!.Add("EPM já existe");
+                isOpCreated = true;
+                return;
+            }
+        }
+
+        if (form.IsValid && isOpCreated)
+        {
+            Snackbar!.Add("Ordem de Produção Cadastrada");
+        }
+    }
+
+    private void ClearForm()
+    {
+        model.Numero = string.Empty;
+        model.NomeProduto = string.Empty;
+        model.Frequencia = 0;
+        model.QuantPorLote = 0;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            var userId = user.FindFirst("nameid")?.Value;
+            model.MatUsuario = Convert.ToInt32(userId);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            IsDarkMode = await _mudThemeProvider!.GetSystemPreference();
+            StateHasChanged();
+        }
+
+    }
+
+    /// <summary>
+    /// A standard AbstractValidator which contains multiple rules and can be shared with the back end API
+    /// </summary>
+    /// <typeparam name="OrderModel"></typeparam>
+    public class OrderModelFluentValidator : AbstractValidator<OrderModel>
+    {
+        public OrderModelFluentValidator()
+        {
+            RuleFor(x => x.Numero)
+                .NotEmpty()
+                .Length(4, 6);
+
+            RuleFor(x => x.NomeProduto)
+                .NotEmpty();
+
+            RuleFor(x => x.Frequencia)
+                .GreaterThan(0);
+
+            RuleFor(x => x.QuantPorLote)
+                .GreaterThan(0);
+        }
+
+        public Func<object, string, Task<IEnumerable<string>>> ValidateValue => async (model, propertyName) =>
+        {
+            var result = await ValidateAsync(ValidationContext<OrderModel>.CreateWithOptions((OrderModel)model, x => x.IncludeProperties(propertyName)));
+            if (result.IsValid)
+                return Array.Empty<string>();
+            return result.Errors.Select(e => e.ErrorMessage);
+        };
+    }
+}

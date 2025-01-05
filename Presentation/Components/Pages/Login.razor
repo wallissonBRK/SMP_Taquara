@@ -1,94 +1,124 @@
 ﻿@page "/"
-
-@using Presentation.Components.Models;
-@using System.Net.Http;
-@using System.Text.Json;
-@using System.Text;
-@using Microsoft.Extensions.Configuration;
-@using MatBlazor
-@using Newtonsoft.Json;
+@using Presentation.Components.Pages.Dialogs
+@using Presentation.Models
+@using Presentation.Services;
+@using Presentation.Services.Authentication
+@inject IAuthService authService
+@inject IDialogService DialogService
 @inject NavigationManager Navigation
-@inject LoginService LoginService
-@inject IMatDialogService MatDialogService
 
-
-<h3 id="title">Login</h3>
-
-<div class="container-login">
-    <p>
-        <MatTextField @bind-Value="@username" Class="itemsLogin" Label="Usuário" Outlined="true"></MatTextField>
-    </p>
-    <p>
-        <MatTextField @bind-Value="@password" Class="itemsLogin" Label="Senha" Outlined="true"></MatTextField>
-    </p>
-</div>
-<div class="buttons">
-    <MatButton OnClick="@LoginClick" Raised="true">Entrar</MatButton>
-    <MatButton OnClick="@CancelarClick" Raised="true">Cancelar</MatButton>
-</div>
+@if (!isUserLoggedIn)
+{
+    <MudGrid Class="d-flex justify-center align-center" Style="height: 50vh;">
+        <MudItem xs="12" sm="7">
+            <MudCard>
+                <MudCardContent>
+                    <MudInputLabel Variant="Variant.Text" Class="centered-label" Style="font: bold">Login</MudInputLabel>
+                    <MudTextField @bind-Value="Username" Label="Username" Variant="Variant.Outlined" Margin="Margin.Dense" AutoFocus="true"></MudTextField>
+                    <MudTextField @bind-Value="Password" Label="Password" Variant="Variant.Outlined" InputType="@PasswordInput" Adornment="Adornment.End" AdornmentIcon="@PasswordInputIcon" OnAdornmentClick="ButtonTestclick" AdornmentAriaLabel="Show Password" />
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@LoginClick">Entrar</MudButton>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+    </MudGrid>
+}
+else
+{
+    Navigation.NavigateTo("/home");
+}
 
 @code {
-    string? username;
-    string? password;
+    public string Username { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+
+    bool isShow;
+    InputType PasswordInput = InputType.Password;
+    string PasswordInputIcon = Icons.Material.Filled.VisibilityOff;
+
+    private bool isUserLoggedIn;
+
+    void ButtonTestclick()
+    {
+        @if (isShow)
+        {
+            isShow = false;
+            PasswordInputIcon = Icons.Material.Filled.VisibilityOff;
+            PasswordInput = InputType.Password;
+        }
+        else
+        {
+            isShow = true;
+            PasswordInputIcon = Icons.Material.Filled.Visibility;
+            PasswordInput = InputType.Text;
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        authService.AuthenticationStateChanged += async () => await OnAuthenticationStateChanged();
+        isUserLoggedIn = await authService.IsUserAuthenticated();
+
+        if (!isUserLoggedIn)
+        {
+            await authService.WaitForAuthenticationStateChangedAsync();
+            isUserLoggedIn = await authService.IsUserAuthenticated();
+        }
+    }
+
+    private async Task OnAuthenticationStateChanged()
+    {
+        isUserLoggedIn = await authService.IsUserAuthenticated();
+        await InvokeAsync(StateHasChanged); // Garante a atualização segura do componente no contexto do Blazor
+    }
 
     private async Task LoginClick()
     {
         try
         {
-            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
+            if (string.IsNullOrEmpty(Username) || string.IsNullOrEmpty(Password))
             {
+                DialogService.Show<SimpleDialog>("Usuário ou senha inválidos", new DialogOptions
+                    {
+                        BackdropClick = false,
+                        CloseOnEscapeKey = true
+                    });
                 return;
             }
 
-            Models.Login login = new Models.Login(username, password);
+            var login = new LoginDto()
+                {
+                    Usuario = Username,
+                    Senha = Password
+                };
 
-            //var loginServiceUrl = Configuration["urlServices:LoginServiceUrl"];
+            var response = await authService.LoginAsync(login);
 
-            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+            if (response.Success)
             {
-                await MatDialogService.AlertAsync("Usuário ou senha inválidos");
-                return;
-            }
-
-            // Converter os dados de login para JSON
-            var jsonContent = new StringContent(System.Text.Json.JsonSerializer.Serialize(login), Encoding.UTF8, "application/json");
-
-            HttpClient client = new HttpClient();
-            var response = await client.PostAsync("https://localhost:3000/api/Usuario/login", jsonContent);
-            // Enviar a requisição POST
-
-
-            if (response.IsSuccessStatusCode)
-            {
-                // Lê o conteúdo da resposta
-                var responseContent = await response.Content.ReadAsStringAsync();
-
-                // Deserializa o conteúdo da resposta para extrair o token
-                var tokenResponse = JsonConvert.DeserializeObject<TokenResponse>(responseContent);
-                var token = tokenResponse.Token;
-
-                // Armazena o token JWT em SecureStorage ou outro local seguro
-                await SecureStorage.SetAsync("jwtToken", token);
-
-                LoginService.FazerLogin();
+                DialogService.Show<SimpleDialog>("Login Realizado com sucesso!", new DialogOptions
+                    {
+                        CloseOnEscapeKey = true
+                    });
                 Navigation.NavigateTo("/home");
-                await MatDialogService.AlertAsync("Usuário logado com sucesso.");
+                StateHasChanged();
+                authService.NotifyAuthenticationStateChanged();
             }
             else
             {
-                // Falha no login
-                await MatDialogService.AlertAsync("Usuário ou senha inválidos");
+                DialogService.Show<SimpleDialog>("Erro no login: " + response.Message, new DialogOptions
+                    {
+                        BackdropClick = false,
+                        CloseOnEscapeKey = true
+                    });
             }
         }
-        catch (Exception e)
+        catch (HttpRequestException ex)
         {
-
+            DialogService.Show<SimpleDialog>("Erro no login: " + ex.Message, new DialogOptions
+                {
+                    BackdropClick = false,
+                    CloseOnEscapeKey = true
+                });
         }
-
-    }
-
-    private void CancelarClick()
-    {
-        Navigation.NavigateTo("/home");
     }
 }

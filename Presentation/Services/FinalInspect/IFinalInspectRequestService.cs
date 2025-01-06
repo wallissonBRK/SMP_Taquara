@@ -1,8 +1,8 @@
-﻿using Presentation.Models;
+﻿using Presentation.Models.Dto;
 
 namespace Presentation.Services.FinalInspect;
 
 public interface IFinalInspectRequestService
 {
-    Task<bool> FinalInspectProduct(FinalInspectModel product);
+    Task<RequestResponse> FinalInspectProduct(FinalInspectModel product);
 }

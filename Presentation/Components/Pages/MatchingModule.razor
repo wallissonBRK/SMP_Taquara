@@ -1,12 +1,13 @@
 ﻿@page "/matching"
-@using FluentValidation
 @using Microsoft.AspNetCore.Components.Authorization
-@using Newtonsoft.Json
-@using Newtonsoft.Json.Linq
 @using Presentation.Components.Pages.Dialogs
-@using Presentation.Models
+@using Presentation.Models.Dto
 @using Presentation.Services
 @using Presentation.Services.Matching
+@using FluentValidation
+@using Newtonsoft.Json
+@using Newtonsoft.Json.Linq
+@using Presentation.Models
 @inject IDialogService DialogService
 @inject IMatchingRequestService _mtRequestService
 @inject AuthenticationStateProvider AuthenticationStateProvider
@@ -199,17 +200,26 @@
     {
         await form!.Validate();
 
-        var matchingOK = await _mtRequestService.MatchingModule(model);
+        var response = await _mtRequestService.MatchingModule(model);
 
-        if (!matchingOK)
+        if (!response.Success)
+        {
             Snackbar!.Add("Erro ao casar os modulos");
-
-        DialogService.Show<SimpleDialog>("Casamento de modulos realizados com sucesso!", new DialogOptions
-            {
-                BackdropClick = false,
-                CloseOnEscapeKey = true
-            });
-
+            DialogService.Show<SimpleDialog>(response.Message, new DialogOptions
+                {
+                    BackdropClick = false,
+                    CloseOnEscapeKey = true
+                });
+        }
+        else
+        {
+            DialogService.Show<SimpleDialog>("Casamento de modulos realizados com sucesso!", new DialogOptions
+                {
+                    BackdropClick = false,
+                    CloseOnEscapeKey = true
+                });
+        }
+        
         await fields[0].FocusAsync();
     }
 

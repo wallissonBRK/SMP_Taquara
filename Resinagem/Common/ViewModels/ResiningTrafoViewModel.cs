@@ -11,17 +11,17 @@ public class ResiningTrafoViewModel : Notifiable<Notification>
     public DateTime DataHora { get; set; } = DateTime.Now;
     public int MatUsuario { get; set; }
 
-    public SmProduto MapTo(SmProduto product)
+    public SmTransformadore MapTo(SmTransformadore trafo)
     {
         Contract<Notification> contract = ValidateCostumerData();
 
         AddNotifications(contract);
 
-        product.SmPdNroSerie = NroSerie;
-        product.SmPdDataHoraResina = DataHora;
-        product.SmPdMatUsuarioResina = (short?)MatUsuario;
-        product.SmPdStsResina = (byte?)StsResina;
-        return product;
+        trafo.SmTfNroSerie = NroSerie;
+        trafo.SmTfDataHoraResin = DataHora;
+        trafo.SmTfMatUsuarioResin = (short?)MatUsuario;
+        trafo.SmTfStsResin = (sbyte?)StsResina;
+        return trafo;
 
     }
 

@@ -5,6 +5,7 @@
 @using Newtonsoft.Json.Linq
 @using Presentation.Components.Pages.Dialogs
 @using Presentation.Models
+@using Presentation.Models.Dto
 @using Presentation.Services
 @using Presentation.Services.FinalInspect
 @using Presentation.Services.Matching
@@ -54,18 +55,28 @@
     {
         await form!.Validate();
 
-        var resinOK = await _finalInspectRequestService.FinalInspectProduct(model);
+        var response = await _finalInspectRequestService.FinalInspectProduct(model);
 
-        if (!resinOK)
+        if (!response.Success)
+        {
             Snackbar!.Add("Erro ao Inspecionar o produto");
-        else
-            ClearForm();
 
-        DialogService.Show<SimpleDialog>("Inspeção Final realizada com sucesso!", new DialogOptions
-            {
-                BackdropClick = false,
-                CloseOnEscapeKey = true
-            });
+            DialogService.Show<SimpleDialog>(response.Message, new DialogOptions
+                {
+                    BackdropClick = false,
+                    CloseOnEscapeKey = true
+                });
+        }
+        else
+        {
+            ClearForm();
+            
+            DialogService.Show<SimpleDialog>("Inspeção Final realizada com sucesso!", new DialogOptions
+                {
+                    BackdropClick = false,
+                    CloseOnEscapeKey = true
+                });
+        }
     }
 
     private async Task HandleKeyDown(KeyboardEventArgs e)

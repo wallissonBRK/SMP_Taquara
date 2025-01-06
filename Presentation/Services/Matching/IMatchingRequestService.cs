@@ -1,8 +1,8 @@
-﻿using Presentation.Models;
+﻿using Presentation.Models.Dto;
 
 namespace Presentation.Services.Matching;
 
 public interface IMatchingRequestService
 {
-    Task<bool> MatchingModule(MatchingModel matching);
+    Task<RequestResponse> MatchingModule(MatchingModel matching);
 }

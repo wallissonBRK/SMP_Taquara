@@ -5,6 +5,7 @@
 @using Newtonsoft.Json.Linq
 @using Presentation.Components.Pages.Dialogs
 @using Presentation.Models
+@using Presentation.Models.Dto
 @using Presentation.Services
 @using Presentation.Services.Printer
 @using Presentation.Services.ProductionOrder
@@ -129,11 +130,11 @@
 
         var existsOp = await _opRequestService.ExistsOP(opModel);
 
-        if (!existsOp)
+        if (!existsOp.Success)
         {
             var op = await _opRequestService.CreateOPOrder(model);
 
-            if (!op)
+            if (!op.Success)
             {
                 ClearForm();
                 Snackbar!.Add("Erro ao criar OP");
@@ -152,7 +153,7 @@
             {
                 var existsProduct = await _opRequestService.ExistsProduct(opModel);
 
-                if (!existsProduct)
+                if (!existsProduct.Success)
                 {
                     var coreList = await _opRequestService.CreateOP<SmNucleo>(model.Numero.PadLeft(6, '0'), "core/Create");
 
@@ -160,6 +161,7 @@
                     {
                         ClearForm();
                         Snackbar!.Add("Erro ao criar OP NUCLEO");
+                        return;
                     }
                     else
                     {
@@ -176,8 +178,18 @@
 
                         var lote = await _opRequestService.CreateLot(lotModel);
 
-                        if (!lote)
+                        if (!lote.Success)
+                        {
                             Snackbar.Add("Erro ao criar Lote");
+
+                            DialogService.Show<SimpleDialog>(lote.Message, new DialogOptions
+                                {
+                                    BackdropClick = false,
+                                    CloseOnEscapeKey = true
+                                });
+
+                            return;
+                        }
 
                         var coreLot = new ProductLot()
                             {
@@ -189,8 +201,18 @@
 
                         var coreLotCreated = await _opRequestService.AddProductLot(coreLot);
 
-                        if (!coreLotCreated)
+                        if (!coreLotCreated.Success)
+                        {
                             Snackbar.Add("Erro ao criar Lote de NUCLEO");
+
+                            DialogService.Show<SimpleDialog>(coreLotCreated.Message, new DialogOptions
+                                {
+                                    BackdropClick = false,
+                                    CloseOnEscapeKey = true
+                                });
+
+                            return;
+                        }
                     }
                 }
                 else
@@ -211,7 +233,7 @@
         {
             var existsProduct = await _opRequestService.ExistsProduct(opModel);
 
-            if (!existsProduct)
+            if (!existsProduct.Success)
             {
                 var trafoList = await _opRequestService.CreateOP<SmTransformadore>(model.Numero.PadLeft(6, '0'), "trafo/Create");
 
@@ -219,6 +241,7 @@
                 {
                     ClearForm();
                     Snackbar!.Add("Erro ao criar OP TRANSFORMADOR");
+                    return;
                 }
                 else
                 {
@@ -235,8 +258,18 @@
 
                     var lote = await _opRequestService.CreateLot(lotModel);
 
-                    if (!lote)
+                    if (!lote.Success)
+                    {
                         Snackbar.Add("Erro ao criar Lote");
+
+                        DialogService.Show<SimpleDialog>(lote.Message, new DialogOptions
+                            {
+                                BackdropClick = false,
+                                CloseOnEscapeKey = true
+                            });
+
+                        return;
+                    }
 
                     var trafoLot = new ProductLot()
                         {
@@ -248,8 +281,17 @@
 
                     var trafoLotCreated = await _opRequestService.AddProductLot(trafoLot);
 
-                    if (!trafoLotCreated)
+                    if (!trafoLotCreated.Success)
+                    {
                         Snackbar.Add("Erro ao criar Lote de TRAFO");
+
+                        DialogService.Show<SimpleDialog>(trafoLotCreated.Message, new DialogOptions
+                            {
+                                BackdropClick = false,
+                                CloseOnEscapeKey = true
+                            });
+                        return;
+                    }
                 }
             }
             else
@@ -264,7 +306,7 @@
         {
             var existsEPM = await _opRequestService.ExistsProduct(opModel);
 
-            if (!existsEPM)
+            if (!existsEPM.Success)
             {
                 var epmList = await _opRequestService.CreateOP<SmEpm>(model.Numero.PadLeft(6, '0'), "epm/Create");
 
@@ -289,8 +331,18 @@
 
                     var lote = await _opRequestService.CreateLot(lotModel);
 
-                    if (!lote)
+                    if (!lote.Success)
+                    {
                         Snackbar.Add("Erro ao criar Lote");
+
+                        DialogService.Show<SimpleDialog>(lote.Message, new DialogOptions
+                            {
+                                BackdropClick = false,
+                                CloseOnEscapeKey = true
+                            });
+                        return;
+
+                    }
 
                     var epmLot = new ProductLot()
                         {
@@ -302,15 +354,25 @@
 
                     var epmLotCreated = await _opRequestService.AddProductLot(epmLot);
 
-                    if (!epmLotCreated)
+                    if (!epmLotCreated.Success)
+                    {
                         Snackbar.Add("Erro ao criar Lote de EPM");
+
+                        DialogService.Show<SimpleDialog>(epmLotCreated.Message, new DialogOptions
+                            {
+                                BackdropClick = false,
+                                CloseOnEscapeKey = true
+                            });
+                        return;
+
+                    }
 
                     model.NomeProduto = "PRODUTO";
                     opModel.NomeProduto = "PRODUTO";
 
                     var existsProduct = await _opRequestService.ExistsProduct(opModel);
 
-                    if (!existsProduct)
+                    if (!existsProduct.Success)
                     {
                         var productList = await _opRequestService.CreateOP<SmProduto>(model.Numero.PadLeft(6, '0'), "product/Create");
 
@@ -329,8 +391,18 @@
 
                         var lot = await _opRequestService.CreateLot(lotProd);
 
-                        if (!lot)
+                        if (!lot.Success)
+                        {
                             Snackbar.Add("Erro ao criar Lote Produto");
+
+                            DialogService.Show<SimpleDialog>(lot.Message, new DialogOptions
+                                {
+                                    BackdropClick = false,
+                                    CloseOnEscapeKey = true
+                                });
+
+                            return;
+                        }
 
                         var coreLot = new ProductLot()
                             {
@@ -342,8 +414,17 @@
 
                         var productLotCreated = await _opRequestService.AddProductLot(coreLot);
 
-                        if (!productLotCreated)
+                        if (!productLotCreated.Success)
+                        {
                             Snackbar.Add("Erro ao criar Lote de PRODUTO");
+
+                            DialogService.Show<SimpleDialog>(productLotCreated.Message, new DialogOptions
+                                {
+                                    BackdropClick = false,
+                                    CloseOnEscapeKey = true
+                                });
+                            return;
+                        }
                     }
                     else
                     {

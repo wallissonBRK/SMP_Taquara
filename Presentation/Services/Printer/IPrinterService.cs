@@ -1,4 +1,4 @@
-﻿using Presentation.Models;
+﻿using Presentation.Models.Dto;
 
 namespace Presentation.Services.Printer;
 

@@ -20,12 +20,14 @@ public partial class SmNucleo
     /// </summary>
     public string SmNcNroSerie { get; set; }
 
-    public bool? SmNcImpressao { get; set; }
-
     /// <summary>
     /// Número da estação onde foi produzido o Nucleo.
     /// </summary>
     public byte? SmNcEstacao { get; set; }
+
+    public short? SmNcNroLote { get; set; }
+
+    public bool? SmNcImpressao { get; set; }
 
     /// <summary>
     /// Número da Matricula do usuario que produziu o Nucleo.

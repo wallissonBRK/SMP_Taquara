@@ -1,5 +1,5 @@
 ﻿using Newtonsoft.Json;
-using Presentation.Models;
+using Presentation.Models.Dto;
 using Presentation.Services;
 using System.Net.Http.Headers;
 using System.Text;
@@ -56,19 +56,19 @@ public class OPRequestService : IOPRequestService
         return result;
     }
 
-    public async Task<bool> CreateLot(LotModel lot) =>
+    public async Task<RequestResponse> CreateLot(LotModel lot) =>
         await GenericEndpointService.GenericEndpointObject(lot, ApiOPEndpoint + "lot/Create", _httpClient);
 
-    public async Task<bool> AddProductLot(ProductLot product) =>
+    public async Task<RequestResponse> AddProductLot(ProductLot product) =>
         await GenericEndpointService.GenericPutEndpointObject(product, ApiOPEndpoint + "lot/Add", _httpClient);
 
-    public async Task<bool> ExistsOP(OPModel op) =>
+    public async Task<RequestResponse> ExistsOP(OPModel op) =>
         await GenericEndpointService.GenericEndpointObject(op, ApiOPEndpoint + "op/exists/", _httpClient);
 
-    public async Task<bool> ExistsProduct(OPModel op) =>
+    public async Task<RequestResponse> ExistsProduct(OPModel op) =>
         await GenericEndpointService.GenericEndpointObject(op, ApiOPEndpoint + "product/exists/", _httpClient);
 
-    public async Task<bool> CreateOPOrder(OrderModel OPModel) =>
+    public async Task<RequestResponse> CreateOPOrder(OrderModel OPModel) =>
         await GenericEndpointService.GenericEndpointObject(OPModel, ApiOPEndpoint + "op/Create", _httpClient);
 
     private static async Task<List<object>> GenericOPEndpoint(string NroOP, string UrlEndpoint)

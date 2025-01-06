@@ -1,4 +1,4 @@
-﻿using Presentation.Models;
+﻿using Presentation.Models.Dto;
 using System.Drawing.Printing;
 using System.Runtime.Versioning;
 

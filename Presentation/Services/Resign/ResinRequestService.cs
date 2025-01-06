@@ -1,4 +1,4 @@
-﻿using Presentation.Models;
+﻿using Presentation.Models.Dto;
 
 namespace Presentation.Services.Resign;
 
@@ -12,6 +12,6 @@ public class ResinRequestService : IResinRequestService
         _httpClient = httpClient;
     }
 
-    public async Task<bool> ResinProduct(ResinModel resin) =>
+    public async Task<RequestResponse> ResinProduct(ResinModel resin) =>
         await GenericEndpointService.GenericPutEndpointObject(resin, ApiOPEndpoint, _httpClient);
 }

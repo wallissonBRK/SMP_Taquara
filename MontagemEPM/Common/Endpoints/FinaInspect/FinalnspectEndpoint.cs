@@ -16,8 +16,11 @@ public class FinalnspectEndpoint : IEndpoint
             if (smProduct == null)
                 return Results.NotFound(new { Message = "Produto não encontrado." });
 
-            if (smProduct.SmPdStsResina < 10)
-                return Results.NotFound(new { Message = "Produto não realizou a Resinagem." });
+            if ((bool)smProduct.SmPdInspFinalOk!)
+                return Results.BadRequest(new { Message = "Produto já realizou a Inspeção Final." });
+
+            if (!(bool)smProduct.SmPdCasModulo!)
+                return Results.NotFound(new { Message = "Produto não realizou o Casamento de Modulos." });
 
             var product = model.MapTo(smProduct);
 
@@ -25,7 +28,7 @@ public class FinalnspectEndpoint : IEndpoint
                 return Results.BadRequest(model.Notifications);
 
             await context.SaveChangesAsync();
-            return Results.Ok(new { Message = "Status de Resina atualizado com sucesso." });
+            return Results.Ok(new { Message = "Inspeção Final atualizado com sucesso." });
         })
         .Produces(200)
         .Produces(400)

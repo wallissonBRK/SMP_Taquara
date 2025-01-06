@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace Presentation.Models;
+namespace Presentation.Models.Dto;
 
 public class OPModel
 {

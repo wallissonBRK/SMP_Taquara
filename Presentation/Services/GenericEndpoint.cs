@@ -1,4 +1,5 @@
-﻿using System.Net.Http.Headers;
+﻿using Presentation.Models.Dto;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -7,15 +8,17 @@ namespace Presentation.Services;
 
 public static class GenericEndpointService
 {
-    public static async Task<bool> GenericEndpointObject(Object obj, string UrlEndpoint, HttpClient httpClient)
+    public static async Task<RequestResponse> GenericEndpointObject(Object obj, string UrlEndpoint, HttpClient httpClient)
     {
+        var requestResponse = new RequestResponse();
         // Recupera o token JWT do armazenamento seguro
         var token = await SecureStorage.Default.GetAsync("jwt_token");
 
         if (string.IsNullOrEmpty(token))
         {
             Console.WriteLine("Token JWT não encontrado.");
-            return false;
+            requestResponse.Message = "Token JWT não encontrado.";
+            return requestResponse;
         }
 
         // Configura o conteúdo da requisição
@@ -45,29 +48,56 @@ public static class GenericEndpointService
             // Retorna true se a resposta for sucesso (status 2xx)
             if (response.IsSuccessStatusCode)
             {
-                Console.WriteLine("Requisição bem-sucedida.");
-                return true;
+                requestResponse.Success = true;
+                requestResponse.Message = "Requisição bem-sucedida.";
+                requestResponse.Data = await response.Content.ReadAsStringAsync(); // Caso haja dados
+                return requestResponse;
             }
 
-            Console.WriteLine($"Erro na requisição: {response.StatusCode}");
+            // Tenta obter detalhes do erro do conteúdo da resposta
+            if (response.Content != null)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+
+                try
+                {
+                    // Desserializa a mensagem de erro se estiver no formato JSON
+                    var errorDetails = JsonSerializer.Deserialize<Dictionary<string, string>>(errorContent);
+                    if (errorDetails != null && errorDetails.ContainsKey("message"))
+                    {
+                        requestResponse.Message += $"{errorDetails["message"]}";
+                    }
+                }
+                catch (JsonException)
+                {
+                    // Se o conteúdo não for JSON válido, inclui o texto bruto como detalhe
+                    requestResponse.Message += $"\nConteúdo do erro: {errorContent}";
+                }
+            }
+
+            return requestResponse;
         }
         catch (HttpRequestException ex)
         {
             Console.WriteLine($"Erro ao enviar a requisição: {ex.Message}");
+            requestResponse.Message = ex.Message;
         }
 
-        return false;
+        return requestResponse;
     }
 
-    public static async Task<bool> GenericPutEndpointObject(Object obj, string UrlEndpoint, HttpClient httpClient)
+    public static async Task<RequestResponse> GenericPutEndpointObject(Object obj, string UrlEndpoint, HttpClient httpClient)
     {
+        var requestResponse = new RequestResponse();
         // Recupera o token JWT do armazenamento seguro
         var token = await SecureStorage.Default.GetAsync("jwt_token");
 
         if (string.IsNullOrEmpty(token))
         {
             Console.WriteLine("Token JWT não encontrado.");
-            return false;
+            requestResponse.Message = "Token JWT não encontrado.";
+
+            return requestResponse;
         }
 
         // Configura o conteúdo da requisição
@@ -97,29 +127,55 @@ public static class GenericEndpointService
             // Retorna true se a resposta for sucesso (status 2xx)
             if (response.IsSuccessStatusCode)
             {
-                Console.WriteLine("Requisição bem-sucedida.");
-                return true;
+                requestResponse.Success = true;
+                requestResponse.Message = "Requisição bem-sucedida.";
+                requestResponse.Data = await response.Content.ReadAsStringAsync(); // Caso haja dados
+                return requestResponse;
             }
 
-            Console.WriteLine($"Erro na requisição: {response.StatusCode}");
+            // Tenta obter detalhes do erro do conteúdo da resposta
+            if (response.Content != null)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+
+                try
+                {
+                    // Desserializa a mensagem de erro se estiver no formato JSON
+                    var errorDetails = JsonSerializer.Deserialize<Dictionary<string, string>>(errorContent);
+                    if (errorDetails != null && errorDetails.ContainsKey("message"))
+                    {
+                        requestResponse.Message += $"{errorDetails["message"]}";
+                    }
+                }
+                catch (JsonException)
+                {
+                    // Se o conteúdo não for JSON válido, inclui o texto bruto como detalhe
+                    requestResponse.Message += $"\nConteúdo do erro: {errorContent}";
+                }
+            }
+
+            return requestResponse;
         }
         catch (HttpRequestException ex)
         {
             Console.WriteLine($"Erro ao enviar a requisição: {ex.Message}");
+            requestResponse.Message = ex.Message;
         }
 
-        return false;
+        return requestResponse;
     }
 
-    public static async Task<bool> GenericMatchingEndpoint(Object obj, string UrlEndpoint, HttpClient httpClient, string product)
+    public static async Task<RequestResponse> GenericMatchingEndpoint(Object obj, string UrlEndpoint, HttpClient httpClient, string product)
     {
+        var requestResponse = new RequestResponse();
         // Recupera o token JWT do armazenamento seguro
         var token = await SecureStorage.Default.GetAsync("jwt_token");
 
         if (string.IsNullOrEmpty(token))
         {
             Console.WriteLine("Token JWT não encontrado.");
-            return false;
+            requestResponse.Message = "Token JWT não encontrado.";
+            return requestResponse;
         }
 
         // Configura o conteúdo da requisição
@@ -158,18 +214,42 @@ public static class GenericEndpointService
             // Retorna true se a resposta for sucesso (status 2xx)
             if (response.IsSuccessStatusCode)
             {
-                Console.WriteLine("Requisição bem-sucedida.");
-                return true;
+                requestResponse.Success = true;
+                requestResponse.Message = "Requisição bem-sucedida.";
+                requestResponse.Data = await response.Content.ReadAsStringAsync(); // Caso haja dados
+                return requestResponse;
             }
 
-            Console.WriteLine($"Erro na requisição: {response.StatusCode}");
+            // Tenta obter detalhes do erro do conteúdo da resposta
+            if (response.Content != null)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+
+                try
+                {
+                    // Desserializa a mensagem de erro se estiver no formato JSON
+                    var errorDetails = JsonSerializer.Deserialize<Dictionary<string, string>>(errorContent);
+                    if (errorDetails != null && errorDetails.ContainsKey("message"))
+                    {
+                        requestResponse.Message += $"{errorDetails["message"]}";
+                    }
+                }
+                catch (JsonException)
+                {
+                    // Se o conteúdo não for JSON válido, inclui o texto bruto como detalhe
+                    requestResponse.Message += $"\nConteúdo do erro: {errorContent}";
+                }
+            }
+
+            return requestResponse;
         }
         catch (HttpRequestException ex)
         {
             Console.WriteLine($"Erro ao enviar a requisição: {ex.Message}");
+            requestResponse.Message = ex.Message;
         }
 
-        return false;
+        return requestResponse;
     }
 
     public static async Task<bool> GenericEndpointPrinter(Object obj, string printerName, string UrlEndpoint, HttpClient httpClient)

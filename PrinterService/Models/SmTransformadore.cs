@@ -20,6 +20,8 @@ public partial class SmTransformadore
     /// </summary>
     public string SmTfNroSerie { get; set; }
 
+    public short? SmTfNroLote { get; set; }
+
     public bool? SmTfImpressao { get; set; }
 
     /// <summary>
@@ -56,4 +58,10 @@ public partial class SmTransformadore
     /// Matricula do usuario que realizou o Casamento de Modulos.
     /// </summary>
     public short? SmTfMatUsuarioCm { get; set; }
+
+    public sbyte? SmTfStsResin { get; set; }
+
+    public DateTime? SmTfDataHoraResin { get; set; }
+
+    public short? SmTfMatUsuarioResin { get; set; }
 }

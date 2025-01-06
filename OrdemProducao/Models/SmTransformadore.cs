@@ -56,4 +56,10 @@ public partial class SmTransformadore
     /// Matricula do usuario que realizou o Casamento de Modulos.
     /// </summary>
     public short? SmTfMatUsuarioCm { get; set; }
+
+    public sbyte? SmTfStsResin { get; set; }
+
+    public DateTime? SmTfDataHoraResin { get; set; }
+
+    public short? SmTfMatUsuarioResin { get; set; }
 }

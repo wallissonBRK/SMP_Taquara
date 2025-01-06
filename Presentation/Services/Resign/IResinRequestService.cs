@@ -1,8 +1,8 @@
-﻿using Presentation.Models;
+﻿using Presentation.Models.Dto;
 
 namespace Presentation.Services.Resign;
 
 public interface IResinRequestService
 {
-    Task<bool> ResinProduct(ResinModel resin);
+    Task<RequestResponse> ResinProduct(ResinModel resin);
 }

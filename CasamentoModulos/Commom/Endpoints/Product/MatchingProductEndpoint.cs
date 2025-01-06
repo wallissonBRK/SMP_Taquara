@@ -22,10 +22,18 @@ public class MatchingProductEndpoint : IEndpoint
             if (smProduct == null)
                 return Results.NotFound(new { Message = "Produto não encontrado." });
 
+            if ((bool)smProduct.SmPdCasModulo!)
+                return Results.BadRequest(new { Message = $"Produto já casado com o EPM {smProduct.SmPdNroEpm}." });
+
             var epm = await context.SmEpms.Where(epm => epm.SmEpmNroSerie == model.NroModulo1).FirstOrDefaultAsync();
 
             if (epm == null)
                 return Results.NotFound(new { Message = "EPM fornecido não encontrado." });
+
+            var existEpm = await context.SmProdutos.Where(p => p.SmPdNroEpm == epm.SmEpmNroSerie).FirstOrDefaultAsync();
+
+            if (existEpm != null)
+                return Results.BadRequest(new { Message = $"EPM {existEpm.SmPdNroEpm} já casado com outro produto." });
 
             smProduct.SmPdNroEpm = epm.SmEpmNroSerie;
             smProduct.SmPdCasModulo = true;

@@ -1,4 +1,4 @@
-﻿namespace Presentation.Models;
+﻿namespace Presentation.Models.Dto;
 
 public class PrinterDto
 {

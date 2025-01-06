@@ -20,12 +20,14 @@ public partial class SmEpm
     /// </summary>
     public string SmEpmNroSerie { get; set; }
 
-    public bool? SmEpmImpressao { get; set; }
-
     /// <summary>
     /// Número da estação onde foi produzido o EPM.
     /// </summary>
     public byte? SmEpmEstacao { get; set; }
+
+    public short? SmEpmNroLote { get; set; }
+
+    public bool? SmEpmImpressao { get; set; }
 
     /// <summary>
     /// Número da Matricula do usuario que produziu o EPM.
@@ -66,19 +68,4 @@ public partial class SmEpm
     /// Matricula do usuario que realizou o Casamento de Modulos.
     /// </summary>
     public short? SmEpmMatUsuarioCm { get; set; }
-
-    /// <summary>
-    /// Status que informa se a Inspeção Final foi feita, 1 para Inspeção Final realizada e 0 para Inspeção Final não realizada.
-    /// </summary>
-    public bool? SmEpmInspFinalOk { get; set; }
-
-    /// <summary>
-    /// Data e hora que foi realizada a Inspeção Final.
-    /// </summary>
-    public DateTime? SmEpmDataHoraIf { get; set; }
-
-    /// <summary>
-    /// Matricula do usuario que realizou a Inspeção Final.
-    /// </summary>
-    public short? SmEpmMatUsuarioIf { get; set; }
 }

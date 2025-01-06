@@ -66,19 +66,4 @@ public partial class SmEpm
     /// Matricula do usuario que realizou o Casamento de Modulos.
     /// </summary>
     public short? SmEpmMatUsuarioCm { get; set; }
-
-    /// <summary>
-    /// Status que informa se a Inspeção Final foi feita, 1 para Inspeção Final realizada e 0 para Inspeção Final não realizada.
-    /// </summary>
-    public bool? SmEpmInspFinalOk { get; set; }
-
-    /// <summary>
-    /// Data e hora que foi realizada a Inspeção Final.
-    /// </summary>
-    public DateTime? SmEpmDataHoraIf { get; set; }
-
-    /// <summary>
-    /// Matricula do usuario que realizou a Inspeção Final.
-    /// </summary>
-    public short? SmEpmMatUsuarioIf { get; set; }
 }

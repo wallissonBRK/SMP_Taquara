@@ -7,7 +7,7 @@ namespace Presentation.Services.Authentication;
 public class AuthService : IAuthService
 {
     private readonly HttpClient _httpClient;
-    private const string ApiLoginEndpoint = "http://localhost:5043";
+    private const string ApiLoginEndpoint = "http://192.168.25.217:8082";
     private const string TokenKey = "jwt_token";
 
     private TaskCompletionSource<bool> _authStateChanged = new TaskCompletionSource<bool>();

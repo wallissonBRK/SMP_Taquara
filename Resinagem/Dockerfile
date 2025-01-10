@@ -22,5 +22,4 @@ RUN dotnet publish "./Resinagem.csproj" -c $BUILD_CONFIGURATION -o /app/publish 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-COPY ../localhost.pfx /app/localhost.pfx
 ENTRYPOINT ["dotnet", "Resinagem.dll"]

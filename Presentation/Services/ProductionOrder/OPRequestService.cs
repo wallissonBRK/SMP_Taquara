@@ -10,7 +10,7 @@ namespace Presentation.Services.ProductionOrder;
 public class OPRequestService : IOPRequestService
 {
     private readonly HttpClient _httpClient;
-    private const string ApiOPEndpoint = "http://localhost:5082/v1/";
+    private const string ApiOPEndpoint = "http://192.168.25.65:8084/v1/";
 
     public OPRequestService(HttpClient httpClient)
     {

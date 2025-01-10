@@ -1,4 +1,6 @@
-﻿using Newtonsoft.Json;
+﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
 using Presentation.Models.Dto;
 using Presentation.Services;
 using System.Net.Http.Headers;
@@ -10,11 +12,15 @@ namespace Presentation.Services.ProductionOrder;
 public class OPRequestService : IOPRequestService
 {
     private readonly HttpClient _httpClient;
-    private const string ApiOPEndpoint = "http://192.168.25.65:8084/v1/";
+    private string ApiOPEndpoint = string.Empty;
 
     public OPRequestService(HttpClient httpClient)
     {
         _httpClient = httpClient;
+
+        var apiEndpointConfig = new ApiEndpointConfig();
+
+        ApiOPEndpoint = apiEndpointConfig.UrlOrdemProducao;
     }
 
     public async Task<List<T>> CreateOP<T>(string NroOP, string endpointSuffix) where T : class
@@ -71,7 +77,7 @@ public class OPRequestService : IOPRequestService
     public async Task<RequestResponse> CreateOPOrder(OrderModel OPModel) =>
         await GenericEndpointService.GenericEndpointObject(OPModel, ApiOPEndpoint + "op/Create", _httpClient);
 
-    private static async Task<List<object>> GenericOPEndpoint(string NroOP, string UrlEndpoint)
+    private async Task<List<object>> GenericOPEndpoint(string NroOP, string UrlEndpoint)
     {
         // Recupera o token JWT do armazenamento seguro
         var token = await SecureStorage.Default.GetAsync("jwt_token");

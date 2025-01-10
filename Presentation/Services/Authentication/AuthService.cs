@@ -1,4 +1,6 @@
-﻿using Presentation.Models.Dto;
+﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
+using Presentation.Models.Dto;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -6,8 +8,9 @@ namespace Presentation.Services.Authentication;
 
 public class AuthService : IAuthService
 {
+    private string ApiLoginEndpoint = string.Empty;
+
     private readonly HttpClient _httpClient;
-    private const string ApiLoginEndpoint = "http://192.168.25.217:8082";
     private const string TokenKey = "jwt_token";
 
     private TaskCompletionSource<bool> _authStateChanged = new TaskCompletionSource<bool>();
@@ -29,6 +32,10 @@ public class AuthService : IAuthService
     public AuthService(HttpClient httpClient)
     {
         _httpClient = httpClient;
+        
+        var apiEndpointConfig = new ApiEndpointConfig();
+
+        ApiLoginEndpoint = apiEndpointConfig.UrlUsuario;
     }
 
     public async Task<LoginResponse> LoginAsync(LoginDto login)

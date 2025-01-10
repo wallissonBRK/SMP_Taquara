@@ -1,17 +1,23 @@
-﻿using Presentation.Models.Dto;
+﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
+using Presentation.Models.Dto;
 
 namespace Presentation.Services.Resign;
 
 public class ResinRequestService : IResinRequestService
 {
     private readonly HttpClient _httpClient;
-    private const string ApiOPEndpoint = "http://192.168.25.217:8083/v1/Product";
+    private string ApiResinagemEndpoint = string.Empty;
 
-    public ResinRequestService(HttpClient httpClient)
+    public ResinRequestService(HttpClient httpClient, string ApiResinagemEndpoint)
     {
         _httpClient = httpClient;
+
+        var apiEndpointConfig = new ApiEndpointConfig();
+
+        ApiResinagemEndpoint = apiEndpointConfig.UrlResinagem;
     }
 
     public async Task<RequestResponse> ResinProduct(ResinModel resin) =>
-        await GenericEndpointService.GenericPutEndpointObject(resin, ApiOPEndpoint, _httpClient);
+        await GenericEndpointService.GenericPutEndpointObject(resin, ApiResinagemEndpoint, _httpClient);
 }

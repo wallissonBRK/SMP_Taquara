@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using MudBlazor.Services;
 using Presentation.Services;
@@ -45,6 +47,8 @@ public static class MauiProgram
         builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthenticationStateProvider>();
         // Registro do HttpClient com BaseAddress
         builder.Services.AddScoped<HttpClient>();
+
+
 
         return builder.Build();
     }

@@ -9,7 +9,6 @@ public class ZPLPrinterService : IZPLPrinterService
 {
     public async Task<bool> PrintQRCodeAsync(string printerName, List<string> serialNumbers)
     {
-        printerName = "TLP 3844-Z"; // Nome da impressora Zebra
         // Comando para garantir que a impressora está em modo ZPL
         string resetZpl = "^XA^JUS^XZ";  // ZPL reset, coloca a impressora em modo ZPL
 
@@ -52,10 +51,10 @@ public class ZPLPrinterService : IZPLPrinterService
         }
 
         // Envia o comando de reset para a impressora
-        await SendZPLToPrinterAsync(resetZpl, selectedPrinter);
+        await SendZPLToNetworkPrinterAsync(resetZpl, selectedPrinter);
 
         // Envia o ZPL com o QR Code
-        await SendZPLToPrinterAsync(zpl, selectedPrinter);
+        await SendZPLToNetworkPrinterAsync(zpl, selectedPrinter);
 
         return true;
     }
@@ -106,16 +105,18 @@ public class ZPLPrinterService : IZPLPrinterService
         public string pDataType;
     }
 
-    public static async Task SendZPLToPrinterAsync(string zpl, string printerName)
+    public static async Task SendZPLToNetworkPrinterAsync(string zpl, string printerName)
     {
         IntPtr hPrinter = IntPtr.Zero;
         try
         {
+            // Abra a impressora pelo nome da rede (\\Servidor\NomeImpressora)
             if (!OpenPrinter(printerName, out hPrinter, IntPtr.Zero))
             {
                 throw new InvalidOperationException("Não foi possível acessar a impressora especificada.");
             }
 
+            // Configuração do documento de impressão
             var docInfo = new DOCINFOA
             {
                 pDocName = "ZPL Print Job",
@@ -129,8 +130,10 @@ public class ZPLPrinterService : IZPLPrinterService
 
             await Task.Run(() =>
             {
+                // Enviar os dados ZPL para a impressora
                 var zplBytes = Encoding.UTF8.GetBytes(zpl);
                 var unmanagedPointer = Marshal.AllocHGlobal(zplBytes.Length);
+
                 try
                 {
                     Marshal.Copy(zplBytes, 0, unmanagedPointer, zplBytes.Length);

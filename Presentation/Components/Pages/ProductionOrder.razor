@@ -12,6 +12,7 @@
 @inject IOPRequestService _opRequestService
 @inject IPrinterService _printerService
 @inject IDialogService DialogService
+@inject IZPLPrinterService _zplPrinterService
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
 <MudThemeProvider @ref="@_mudThemeProvider" Theme="@_SMTheme" @bind-IsDarkMode="@IsDarkMode" />
@@ -106,8 +107,16 @@
 
             printer.ProductName = (bool)data.IsProduction ? "PRODUTO" : model.NomeProduto;
 
+            var lotes = await _printerService.PrintQRCodeAsync(printer);
 
-            await _printerService.PrintQRCodeAsync(printer, data.Printer);
+            var printed = new PrintedModel
+                {
+                    NroOP = model.Numero,
+                    UserId = model.MatUsuario,
+                    ProductName = model.NomeProduto
+                };
+
+            await _zplPrinterService.PrintZPLAsync(data.Printer, lotes.Lote, printed);
         }
     }
 

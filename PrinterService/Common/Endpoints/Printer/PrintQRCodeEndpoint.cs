@@ -9,7 +9,6 @@ public class PrintQRCodeEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app)
     => app.MapPost("/", async (
-        string printerName,
         SerialNumberListViewModel model,
         AppDbContext context,
         IZPLPrinterService printerService,
@@ -70,32 +69,7 @@ public class PrintQRCodeEndpoint : IEndpoint
             .Select(group => group.Select(x => x.numero).ToList())
             .ToList();
 
-        // Enviar os lotes para a impressora e chamar o outro endpoint
-        foreach (var lote in lotes)
-        {
-            // Imprimir os QR Codes
-            var sucesso = await printerService.PrintQRCodeAsync(printerName, lote);
-            if (!sucesso)
-            {
-                return Results.BadRequest("Erro ao imprimir o lote.");
-            }
-
-            // Requisição ao endpoint de atualização
-            var response = await httpClient.PutAsJsonAsync("http://localhost:5109/v1/printer", new PrintedModel
-            {
-                ProductName = model.ProductName,
-                SerialNumbers = lote,
-                NroOP = model.NumberOP,
-                UserId = model.UserId
-            });
-
-            if (!response.IsSuccessStatusCode)
-            {
-                return Results.BadRequest("Erro ao atualizar o status de impressão.");
-            }
-        }
-
-        return Results.Ok("Impressões enviadas com sucesso.");
+        return Results.Ok(new { Lote = lotes });
     })
     .Produces(200)
     .Produces(400)

@@ -1,6 +1,5 @@
 ﻿using Presentation.Models.Dto;
 using System.Net.Http.Headers;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
@@ -252,7 +251,7 @@ public static class GenericEndpointService
         return requestResponse;
     }
 
-    public static async Task<bool> GenericEndpointPrinter(Object obj, string printerName, string UrlEndpoint, HttpClient httpClient)
+    public static async Task<string> GenericGetEndpoint(string UrlEndpoint, HttpClient httpClient)
     {
         // Recupera o token JWT do armazenamento seguro
         var token = await SecureStorage.Default.GetAsync("jwt_token");
@@ -260,7 +259,44 @@ public static class GenericEndpointService
         if (string.IsNullOrEmpty(token))
         {
             Console.WriteLine("Token JWT não encontrado.");
-            return false;
+            return string.Empty;
+        }
+
+        try
+        {
+            // Configura o cabeçalho de autorização com o token
+            httpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
+
+            // Envia a requisição POST
+            var response = await httpClient.GetStringAsync(UrlEndpoint);
+
+            // Retorna true se a resposta for sucesso (status 2xx)
+            if (!string.IsNullOrEmpty(response))
+            {
+                Console.WriteLine("Requisição bem-sucedida.");
+                return response;
+            }
+
+            Console.WriteLine($"Erro na requisição: {!string.IsNullOrEmpty(response)}");
+        }
+        catch (HttpRequestException ex)
+        {
+            Console.WriteLine($"Erro ao enviar a requisição: {ex.Message}");
+        }
+
+        return string.Empty;
+    }
+
+    public static async Task<BatchModel?> GenericBatchEndpoint(Object obj, string UrlEndpoint, HttpClient httpClient)
+    {
+        // Recupera o token JWT do armazenamento seguro
+        var token = await SecureStorage.Default.GetAsync("jwt_token");
+
+        if (string.IsNullOrEmpty(token))
+        {
+            Console.WriteLine("Token JWT não encontrado.");
+            return null;
         }
 
         // Configura o conteúdo da requisição
@@ -284,28 +320,33 @@ public static class GenericEndpointService
             httpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
 
-            // Codifica o nome da impressora para uso seguro na URL
-            var encodedPrinterName = Uri.EscapeDataString(printerName);
-
-
             // Envia a requisição POST
-            var response = await httpClient.PostAsync(UrlEndpoint + "?printerName=" + encodedPrinterName, jsonContent);
+            var response = await httpClient.PostAsync(UrlEndpoint, jsonContent);
 
             // Retorna true se a resposta for sucesso (status 2xx)
             if (response.IsSuccessStatusCode)
             {
-                Console.WriteLine("Requisição bem-sucedida.");
-                return true;
-            }
+                var responseContent = await response.Content.ReadAsStringAsync();
 
-            Console.WriteLine($"Erro na requisição: {response.StatusCode}");
+                // Desserializa o conteúdo da resposta para o modelo BatchModel
+                var batchModel = JsonSerializer.Deserialize<BatchModel>(responseContent, options);
+
+                return batchModel;
+            }
+            // Tenta obter detalhes do erro do conteúdo da resposta
+            if (response.Content != null)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+
+                return null;
+            }
         }
         catch (HttpRequestException ex)
         {
             Console.WriteLine($"Erro ao enviar a requisição: {ex.Message}");
+            return null;
         }
-
-        return false;
+        return null;
     }
 }
 

@@ -3,7 +3,6 @@
 @inherits LayoutComponentBase
 @inject IAuthService authService
 
-
 <MudThemeProvider @ref="@_mudThemeProvider" Theme="@_SMTheme" @bind-IsDarkMode="@_isDarkMode" />
 <MudPopoverProvider />
 <MudDialogProvider />
@@ -11,35 +10,53 @@
 
 @if (isLoading)
 {
-    <MudText>Carregando...</MudText> <!-- Mostra algo enquanto o estado é carregado -->
+    <MudText Class="m-4">Carregando...</MudText>
 }
-else if (isUserLoggedIn)
+else
 {
-    <MudLayout>
-        <MudAppBar>
-            <MudIconButton Icon="@Icons.Material.Filled.Menu" Style="@($"color:{Colors.Shades.White};")" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
-            <MudText>Star Measure</MudText>
-            <MudImage Src="Images/ImagemSM2.png"
-                      Alt="Logo Star Measure"
-                      Elevation="25"
-                      Class="rounded-lg header-logo"
-                      Style="width: 30vh; height: auto; position: absolute; right: 0; object-fit: contain;" />
-        </MudAppBar>
-        <MudDrawer @bind-Open="@_drawerOpen">
-            <NavMenu />
-        </MudDrawer>
-    </MudLayout>
-}
+    @if (isUserLoggedIn)
+    {
+        <MudLayout>
+            <MudAppBar Color="Color.Primary" Elevation="2">
+                <MudIconButton Icon="@Icons.Material.Filled.Menu"
+                               Color="Color.Inherit"
+                               Edge="Edge.Start"
+                               OnClick="@DrawerToggle" />
+                <MudText Typo="Typo.h6" Class="ml-2">Star Measure</MudText>
 
-<MudMainContent>
-    <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="align-center" Style="min-height: 100vh;">
-        @Body
-    </MudContainer>
-</MudMainContent>
+                <MudImage Src="Images/ImagemSM2.png"
+                          Alt="Logo Star Measure"
+                          Elevation="25"
+                          Class="rounded-lg header-logo"
+                          Style="width: 30vh; height: auto; position: absolute; right: 0; object-fit: contain; margin-right: 2vh;" />
+            </MudAppBar>
+
+            <MudDrawer @bind-Open="@_drawerOpen"
+                       Anchor="Anchor.Left"
+                       Elevation="1"
+                       Width="240px"
+                       Variant="DrawerVariant.Responsive">
+                <NavMenu />
+            </MudDrawer>
+
+            <MudMainContent>
+                <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="pa-4">
+                    @Body
+                </MudContainer>
+            </MudMainContent>
+        </MudLayout>
+    }
+    else
+    {
+        <MudContainer Class="d-flex justify-center align-center" Style="height: 100vh;">
+            <MudText Typo="Typo.h5">Usuário não autenticado.</MudText>
+        </MudContainer>
+    }
+}
 
 @code {
     private SMTheme _SMTheme = new SMTheme();
-    bool _drawerOpen = true;
+    private bool _drawerOpen = true;
     private bool _isDarkMode;
     private MudThemeProvider? _mudThemeProvider;
 
@@ -63,21 +80,17 @@ else if (isUserLoggedIn)
     private async Task OnAuthenticationStateChanged()
     {
         isUserLoggedIn = await authService.IsUserAuthenticated();
-        await InvokeAsync(StateHasChanged); // Garante a atualização segura do componente no contexto do Blazor
+        await InvokeAsync(StateHasChanged);
     }
 
-    void DrawerToggle()
-    {
-        _drawerOpen = !_drawerOpen;
-    }
+    private void DrawerToggle() => _drawerOpen = !_drawerOpen;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
+        if (firstRender && _mudThemeProvider is not null)
         {
             _isDarkMode = await _mudThemeProvider.GetSystemPreference();
             StateHasChanged();
         }
     }
 }
-

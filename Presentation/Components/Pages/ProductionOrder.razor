@@ -16,10 +16,11 @@
 
 <MudThemeProvider @ref="@_mudThemeProvider" Theme="@_SMTheme" @bind-IsDarkMode="@IsDarkMode" />
 
-<MudContainer Class="mud-width-full">
-    <MudGrid Justify="Justify.Center" AlignItems="AlignItems.Center" Style="height: 100vh;">
-        <MudItem xs="12" sm="7">
-            <MudCard>
+<MudContainer Class="mud-width-full mud-height-full d-flex justify-center align-center" Style="min-height: 85vh; padding: 20px 0;">
+    <MudGrid Justify="Justify.Center" AlignItems="AlignItems.Center">
+        <MudItem xs="12" sm="10" md="8" lg="8" xl="8">
+            <MudCard Class="pa-4">
+                <MudText Typo="Typo.h3" Align="Align.Center">Ordem de Produção</MudText>
                 <MudForm Model="@model" @ref="@form" Validation="@(orderValidator.ValidateValue)" ValidationDelay="0">
                     <MudCardContent>
                         <MudTextField @bind-Value="model.Numero"

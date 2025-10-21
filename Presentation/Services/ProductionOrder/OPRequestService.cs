@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using Presentation.Models.Dto;
 using Presentation.Services;
 using System.Net.Http.Headers;
@@ -10,7 +10,7 @@ namespace Presentation.Services.ProductionOrder;
 public class OPRequestService : IOPRequestService
 {
     private readonly HttpClient _httpClient;
-    private const string ApiOPEndpoint = "http://192.168.25.65:8084/v1/";
+    private const string ApiOPEndpoint = "https://localhost:5082/v1/";
 
     public OPRequestService(HttpClient httpClient)
     {

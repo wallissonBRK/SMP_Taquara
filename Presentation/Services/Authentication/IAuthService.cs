@@ -11,6 +11,6 @@ public interface IAuthService
     Task<bool> IsUserAuthenticated();
 
     public event Func<Task> AuthenticationStateChanged;
-    Task<bool> WaitForAuthenticationStateChangedAsync();
+    Task<bool> WaitForAuthenticationStateChangedAsync(int timeoutMs = 10000);
     void NotifyAuthenticationStateChanged();
 }

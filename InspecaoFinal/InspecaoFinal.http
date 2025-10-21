@@ -1,4 +1,4 @@
-@MontagemEPM_HostAddress = http://localhost:5226
+@MontagemEPM_HostAddress = https://localhost:5226
 
 GET {{MontagemEPM_HostAddress}}/weatherforecast/
 Accept: application/json

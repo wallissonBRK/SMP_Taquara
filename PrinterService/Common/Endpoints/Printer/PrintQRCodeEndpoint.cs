@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using PrinterService.Common.ViewModels;
 using PrinterService.Models;
 using PrinterService.Services;
@@ -69,7 +69,32 @@ public class PrintQRCodeEndpoint : IEndpoint
             .Select(group => group.Select(x => x.numero).ToList())
             .ToList();
 
-        return Results.Ok(new { Lote = lotes });
+        // Enviar os lotes para a impressora e chamar o outro endpoint
+        foreach (var lote in lotes)
+        {
+            // Imprimir os QR Codes
+            var sucesso = await printerService.PrintQRCodeAsync(printerName, lote);
+            if (!sucesso)
+            {
+                return Results.BadRequest("Erro ao imprimir o lote.");
+            }
+
+            // Requisição ao endpoint de atualização
+            var response = await httpClient.PutAsJsonAsync("https://localhost:5109/v1/printer", new PrintedModel
+            {
+                ProductName = model.ProductName,
+                SerialNumbers = lote,
+                NroOP = model.NumberOP,
+                UserId = model.UserId
+            });
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return Results.BadRequest("Erro ao atualizar o status de impressão.");
+            }
+        }
+
+        return Results.Ok("Impressões enviadas com sucesso.");
     })
     .Produces(200)
     .Produces(400)

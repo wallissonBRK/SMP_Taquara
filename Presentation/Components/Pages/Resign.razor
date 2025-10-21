@@ -1,0 +1,146 @@
+﻿@page "/resign"
+@using FluentValidation
+@using Microsoft.AspNetCore.Components.Authorization
+@using Newtonsoft.Json
+@using Newtonsoft.Json.Linq
+@using Presentation.Components.Pages.Dialogs
+@using Presentation.Models
+@using Presentation.Models.Dto
+@using Presentation.Services
+@using Presentation.Services.Matching
+@using Presentation.Services.Resign
+@inject IDialogService DialogService
+@inject IResinRequestService _resinRequestService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<MudThemeProvider @ref="@_mudThemeProvider" Theme="@_SMTheme" @bind-IsDarkMode="@IsDarkMode" />
+
+<MudContainer Class="mud-width-full mud-height-full d-flex justify-center align-center" Style="min-height: 85vh; padding: 20px 0;">
+    <MudGrid Justify="Justify.Center">
+        <MudItem xs="12" sm="10" md="8" lg="8" xl="8">
+            <MudCard Class="pa-4">
+                <MudText Typo="Typo.h3" Align="Align.Center">Resinagem</MudText>
+
+                <MudForm Model="@model" @ref="@form" Validation="@(validationRules.ValidateValue)" ValidationDelay="0">
+                    <MudCardContent>
+                        <MudTextField @bind-Value="model.NroSerie"
+                                      For="@(() => model.NroSerie)"
+                                      Immediate="true"
+                                      Label="Numero de Serie"
+                                      OnKeyDown="HandleKeyDown"/>
+                    </MudCardContent>
+                </MudForm>
+
+                <MudCardActions>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="ml-2" OnClick="@(async () => await Submit())">Salvar</MudButton>
+                </MudCardActions>
+            </MudCard>
+        </MudItem>
+    </MudGrid>
+</MudContainer>
+
+@code {
+    private ResinModel model = new();
+    private SMTheme _SMTheme = new SMTheme();
+    private MudThemeProvider? _mudThemeProvider;
+
+    public bool IsDarkMode { get; set; } // Indica se o tema está no modo escuro
+
+    [Inject] ISnackbar? Snackbar { get; set; }
+
+    MudForm? form;
+
+    ResinModelFluentValidator validationRules = new();
+
+    private async Task Submit()
+    {
+        await form!.Validate();
+
+        var response = await _resinRequestService.ResinProduct(model);
+
+        if (!response.Success)
+        {
+            Snackbar!.Add("Erro ao resinar o produto");
+
+            DialogService.Show<SimpleDialog>(response.Message, new DialogOptions
+                {
+                    BackdropClick = false,
+                    CloseOnEscapeKey = true
+                });
+            return;
+        }
+        else
+        {
+            ClearForm();
+
+            DialogService.Show<SimpleDialog>("Resinagem realizada com sucesso!", new DialogOptions
+                {
+                    BackdropClick = false,
+                    CloseOnEscapeKey = true
+                });
+        }
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") // Verifica se a tecla pressionada é Enter
+        {
+            await Submit();
+        }
+    }
+
+    private string GetButtonStyle()
+    {
+        return IsDarkMode
+            ? "color: white; border-color: white;"  // Estilo para modo escuro
+            : "color: black; border-color: black;"; // Estilo para modo claro
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            var userId = user.FindFirst("nameid")?.Value;
+            model.MatUsuario = Convert.ToInt32(userId);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            IsDarkMode = await _mudThemeProvider!.GetSystemPreference();
+            StateHasChanged();
+        }
+
+    }
+
+    private void ClearForm()
+    {
+        model.NroSerie = string.Empty;
+    }
+
+    /// <summary>
+    /// A standard AbstractValidator which contains multiple rules and can be shared with the back end API
+    /// </summary>
+    /// <typeparam name="ResinModel"></typeparam>
+    public class ResinModelFluentValidator : AbstractValidator<ResinModel>
+    {
+        public ResinModelFluentValidator()
+        {
+            RuleFor(x => x.NroSerie)
+                .NotEmpty();
+        }
+
+        public Func<object, string, Task<IEnumerable<string>>> ValidateValue => async (model, propertyName) =>
+        {
+            var result = await ValidateAsync(ValidationContext<ResinModel>.CreateWithOptions((ResinModel)model, x => x.IncludeProperties(propertyName)));
+            if (result.IsValid)
+                return Array.Empty<string>();
+            return result.Errors.Select(e => e.ErrorMessage);
+        };
+}
+}

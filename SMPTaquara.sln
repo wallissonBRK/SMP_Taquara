@@ -2,8 +2,6 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.9.34607.119
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Presentation", "Presentation\Presentation.csproj", "{6352546A-63F0-40B4-9CCA-6BE7F16C862D}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "OrdemProducao", "OrdemProducao\OrdemProducao.csproj", "{D2F15FB0-3F0B-467D-9970-6ED7AE2C0DFD}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PrinterService", "PrinterService\PrinterService.csproj", "{3A066C99-34F6-4662-A830-959DF0409AFB}"
@@ -14,7 +12,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UsuarioLogin", "UsuarioLogi
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Resinagem", "Resinagem\Resinagem.csproj", "{E9A5FC79-E3BF-4FA1-A491-34C44F49668B}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MontagemEPM", "MontagemEPM\MontagemEPM.csproj", "{EBD9418A-857A-40CC-A678-BDB0C65A2B20}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "InspecaoFinal", "MontagemEPM\InspecaoFinal.csproj", "{EBD9418A-857A-40CC-A678-BDB0C65A2B20}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Presentation", "Presentation\Presentation.csproj", "{A1F65FD0-E49D-4DF6-BF83-DCEFE3BA385D}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -22,12 +22,6 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{6352546A-63F0-40B4-9CCA-6BE7F16C862D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{6352546A-63F0-40B4-9CCA-6BE7F16C862D}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{6352546A-63F0-40B4-9CCA-6BE7F16C862D}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
-		{6352546A-63F0-40B4-9CCA-6BE7F16C862D}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{6352546A-63F0-40B4-9CCA-6BE7F16C862D}.Release|Any CPU.Build.0 = Release|Any CPU
-		{6352546A-63F0-40B4-9CCA-6BE7F16C862D}.Release|Any CPU.Deploy.0 = Release|Any CPU
 		{D2F15FB0-3F0B-467D-9970-6ED7AE2C0DFD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{D2F15FB0-3F0B-467D-9970-6ED7AE2C0DFD}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D2F15FB0-3F0B-467D-9970-6ED7AE2C0DFD}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -52,6 +46,12 @@ Global
 		{EBD9418A-857A-40CC-A678-BDB0C65A2B20}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EBD9418A-857A-40CC-A678-BDB0C65A2B20}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EBD9418A-857A-40CC-A678-BDB0C65A2B20}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1F65FD0-E49D-4DF6-BF83-DCEFE3BA385D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1F65FD0-E49D-4DF6-BF83-DCEFE3BA385D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1F65FD0-E49D-4DF6-BF83-DCEFE3BA385D}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{A1F65FD0-E49D-4DF6-BF83-DCEFE3BA385D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1F65FD0-E49D-4DF6-BF83-DCEFE3BA385D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1F65FD0-E49D-4DF6-BF83-DCEFE3BA385D}.Release|Any CPU.Deploy.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -34,7 +34,7 @@ public class CreateProductEndpoint : IEndpoint
             if (generateSerialNumberError)
                 return Results.BadRequest("Erro ao gerar números de série.");
 
-            var trafoList = serialNumbersList.Select(sn => new SmProduto
+            var productList = serialNumbersList.Select(sn => new SmProduto
             {
                 SmPdNroSerie = sn.NroSerie // Mapeia o NroSerie da classe genérica para o SmEpm
             }).ToList();
@@ -44,9 +44,9 @@ public class CreateProductEndpoint : IEndpoint
 
             try
             {
-                for (int i = 0; i < trafoList.Count; i += batchSize)
+                for (int i = 0; i < productList.Count; i += batchSize)
                 {
-                    var batch = trafoList.Skip(i).Take(batchSize).ToList();
+                    var batch = productList.Skip(i).Take(batchSize).ToList();
                     await context.SmProdutos.AddRangeAsync(batch);
                     await context.SaveChangesAsync(); // Salva os registros do lote
                 }
@@ -59,9 +59,9 @@ public class CreateProductEndpoint : IEndpoint
                 throw;
             }
 
-            return Results.Created($"/v1/product/{nroOP}", nroOP);
+            return Results.Created($"/v1/product", productList);
         })
-        .Produces<List<SmTransformadore>>(201)
+        .Produces<List<SmProduto>>(201)
         .Produces(400)
         .WithSummary("Cria os Numeros de serie dos SubProdutos.")
         .WithDescription("Este endpoint cria os Numeros de serie dos SubProdutos. Se o formato estiver incorreto, retorna 400.")

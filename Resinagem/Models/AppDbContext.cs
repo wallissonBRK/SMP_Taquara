@@ -44,19 +44,19 @@ public partial class AppDbContext : DbContext
                 .HasComment("Data e hora que foi realizado o Casamento de Modulos.")
                 .HasColumnType("datetime")
                 .HasColumnName("SM_PD_DataHoraCM");
-            entity.Property(e => e.SmPdDataHoraResina)
-                .HasComment("Data e hora que foi realizado a Resinagem no produto.")
+            entity.Property(e => e.SmPdDataHoraIf)
                 .HasColumnType("datetime")
-                .HasColumnName("SM_PD_DataHoraResina");
+                .HasColumnName("SM_PD_DataHoraIF");
             entity.Property(e => e.SmPdImpressao)
                 .HasDefaultValueSql("'0'")
                 .HasColumnName("SM_PD_Impressao");
+            entity.Property(e => e.SmPdInspFinalOk)
+                .HasDefaultValueSql("'0'")
+                .HasColumnName("SM_PD_InspFinalOK");
+            entity.Property(e => e.SmPdMatUsuIf).HasColumnName("SM_PD_MatUsuIF");
             entity.Property(e => e.SmPdMatUsuarioCm)
                 .HasComment("Matricula do usuario que realizou o Casamento de Modulos.")
                 .HasColumnName("SM_PD_MatUsuarioCM");
-            entity.Property(e => e.SmPdMatUsuarioResina)
-                .HasComment("Matricula do usuario que realizou a Resinagem no produto.")
-                .HasColumnName("SM_PD_MatUsuarioResina");
             entity.Property(e => e.SmPdNroEpm)
                 .HasMaxLength(25)
                 .HasComment("Número de série SM do Nucleo onde será feito o casamento entre o Cabo e Nucleo.")
@@ -69,12 +69,8 @@ public partial class AppDbContext : DbContext
                 .HasMaxLength(12)
                 .HasComment("Número de Série SM único para os Cabos, sendo os primeiros 6 digitos o número da OP, próximos 5 digitos sequencial e o último digito verificador.")
                 .HasColumnName("SM_PD_NroSerie");
-            entity.Property(e => e.SmPdStsResina)
-                .HasDefaultValueSql("'0'")
-                .HasComment("Status para marcar o progresso da etapa de Resinagem, 3 para produtos a serem resinados e 10 para produtos já resinados.")
-                .HasColumnName("SM_PD_StsResina");
             entity.Property(e => e.SmPdStsTenAplicada)
-                .HasDefaultValueSql("'0'")
+                .HasDefaultValueSql("'3'")
                 .HasComment("Status para marcar o progresso do teste de Tensão Aplicada, 3 para produtos a serem testados e 10 para produtos aprovados.")
                 .HasColumnName("SM_PD_StsTenAplicada");
         });
@@ -100,6 +96,9 @@ public partial class AppDbContext : DbContext
                 .HasComment("Data e hora que foi realizado o Casamento de Modulos.")
                 .HasColumnType("datetime")
                 .HasColumnName("SM_TF_DataHoraCM");
+            entity.Property(e => e.SmTfDataHoraResin)
+                .HasColumnType("datetime")
+                .HasColumnName("SM_TF_DataHoraResin");
             entity.Property(e => e.SmTfEstacao)
                 .HasDefaultValueSql("'0'")
                 .HasComment("Número da estação onde foi produzido o transformador.")
@@ -111,6 +110,10 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.SmTfMatUsuarioCm)
                 .HasComment("Matricula do usuario que realizou o Casamento de Modulos.")
                 .HasColumnName("SM_TF_MatUsuarioCM");
+            entity.Property(e => e.SmTfMatUsuarioResin).HasColumnName("SM_TF_MatUsuarioResin");
+            entity.Property(e => e.SmTfNroLote)
+                .HasDefaultValueSql("'0'")
+                .HasColumnName("SM_TF_NroLote");
             entity.Property(e => e.SmTfNroNucleo)
                 .HasMaxLength(25)
                 .HasComment("Número de série SM do cabo onde será feito o casamento entre o transformador e cabo.")
@@ -120,14 +123,15 @@ public partial class AppDbContext : DbContext
                 .HasDefaultValueSql("'0'")
                 .HasComment("Número de Série SM único para os transformadores, sendo os primeiros 6 digitos o número da OP, próximos 5 digitos sequencial e o último digito verificador.")
                 .HasColumnName("SM_TF_NroSerie");
+            entity.Property(e => e.SmTfStsResin)
+                .HasDefaultValueSql("'3'")
+                .HasColumnName("SM_TF_StsResin");
         });
 
         OnModelCreatingPartial(modelBuilder);
     }
-
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     => optionsBuilder.UseMySql(Configuration.GetConnectionString("DefaultConnection"),
     ServerVersion.AutoDetect(Configuration.GetConnectionString("DefaultConnection")));
-
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
 }

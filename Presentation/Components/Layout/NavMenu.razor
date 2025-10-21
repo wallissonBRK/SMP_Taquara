@@ -1,23 +1,12 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">Login</a>
-    </div>
-</div>
-
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
-
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="OrdemProducao">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Ordem de Produção
-            </NavLink>
-            <NavLink class="nav-link" href="CasamentoModulos">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Casamento de Módulos
-            </NavLink>
-            <NavLink class="nav-link" href="Resinagem">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Resinagem
-            </NavLink>
-        </div>
-    </nav>
-</div>
+﻿<MudPaper Width="240px" Class="py-3 mud-theme-primary-text" Elevation="0">
+    <MudNavMenu Color="Color.Primary">
+        <MudText Typo="Typo.h6" Class="px-4">SMP Taquara</MudText>
+        <MudText Typo="Typo.body2" Class="px-4">Sistema de Produção - Taquara</MudText>
+        <MudDivider Class="my-2" />
+        <MudNavLink Href="/home">Home</MudNavLink>
+        <MudNavLink Href="/OP">Ordem de Produção</MudNavLink>
+        <MudNavLink Href="/matching">Casamento de Modulos</MudNavLink>
+        <MudNavLink Href="/resign">Resinagem</MudNavLink>
+        <MudNavLink Href="/finalInspect">Inspeção Final</MudNavLink>
+    </MudNavMenu>
+</MudPaper>

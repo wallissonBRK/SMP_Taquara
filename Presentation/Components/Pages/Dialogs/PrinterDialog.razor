@@ -1,0 +1,62 @@
+﻿@using Presentation.Services.Printer
+@inherits ComponentBase
+@inject IPrinterService _printerService
+@using MudBlazor
+
+<MudDialog>
+    <DialogContent>
+        <MudText Typo="Typo.h5" Class="mb-4" Align="Align.Center">Impressão de Etiqueta</MudText>
+
+        <!-- ComboBox para Impressoras -->
+        <MudSelect Label="Selecione a Impressora" @bind-Value="_selectedPrinter" Class="mb-4">
+            @foreach (var printer in _printers)
+            {
+                <MudSelectItem Value="@(printer)" Label="@(printer)">@printer</MudSelectItem>
+            }
+        </MudSelect>
+
+        <MudCheckBox T="Boolean" @bind-Value="_isProductionLabel" Label="Etiqueta de Produção" />
+
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Submit">Confirmar</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Secondary" OnClick="Cancel">Cancelar</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter] public bool IsProductionLabel { get; set; }
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; } = default!;
+
+    private List<string> _printers = new(); // Lista para armazenar os nomes das impressoras
+    private string? _selectedPrinter;       // Impressora selecionada
+    private bool _isProductionLabel = false;
+
+    protected override void OnInitialized()
+    {
+        // Mapeia todas as impressoras conectadas
+        LoadPrinters();
+        _isProductionLabel = IsProductionLabel;
+    }
+
+    private void LoadPrinters()
+    {
+        // Recupera a lista de impressoras do sistema
+        _printers = _printerService.GetPrinters();
+    }
+
+    private void Submit()
+    {
+        Console.WriteLine($"Impressora Selecionada: {_selectedPrinter}");
+        Console.WriteLine($"Etiqueta de Produção: {_isProductionLabel}");
+
+        // Fecha o dialog retornando os valores, se necessário
+        MudDialog!.Close(DialogResult.Ok(new { Printer = _selectedPrinter, IsProduction = _isProductionLabel }));
+    }
+
+    private void Cancel()
+    {
+        MudDialog!.Cancel();
+    }
+}

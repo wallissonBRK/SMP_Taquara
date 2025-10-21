@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Resinagem.Common.ViewModels;
 using Resinagem.Models;
-using UsuarioLogin.Common;
 
 namespace Resinagem.Common.Endpoints.Resin;
 
@@ -12,15 +11,18 @@ public class ResiningTrafoEndpoint : IEndpoint
             AppDbContext context,
             ResiningTrafoViewModel model) =>
         {
-            var smProduct = await context.SmProdutos.Where(p => p.SmPdNroSerie == model.NroSerie).FirstOrDefaultAsync();
+            var smTrafo = await context.SmTransformadores.Where(p => p.SmTfNroSerie == model.NroSerie).FirstOrDefaultAsync();
 
-            if (smProduct == null)
+            if (smTrafo == null)
                 return Results.NotFound(new { Message = "Produto não encontrado." });
 
-            if (!(bool)smProduct.SmPdCasModulo!)
+            if (smTrafo.SmTfStsResin >= 10)
+                return Results.BadRequest(new { Message = "Produto já realizou a Resinagem." });
+
+            if (!(bool)smTrafo.SmTfCasModulo!)
                 return Results.NotFound(new { Message = "Produto não realizou o Casamento de Modulos." });
 
-            var product = model.MapTo(smProduct);
+            var product = model.MapTo(smTrafo);
 
             if (!model.IsValid)
                 return Results.BadRequest(model.Notifications);
@@ -32,6 +34,6 @@ public class ResiningTrafoEndpoint : IEndpoint
         .Produces(400)
         .Produces(401)
         .Produces(404)
-        .WithSummary("Realiza a Resinagem do Produto.")
-        .WithDescription("Este Realiza a Resinagem do Produto. Se o Produto não realizou a Resinagem, retorna 404 ou 400.");
+        .WithSummary("Realiza a Resinagem do Transformador.")
+        .WithDescription("Este Realiza a Resinagem do Transformador. Se o Transformador não realizou a Resinagem, retorna 404 ou 400.");
 }

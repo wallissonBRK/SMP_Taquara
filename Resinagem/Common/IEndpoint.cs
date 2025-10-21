@@ -1,4 +1,4 @@
-﻿namespace UsuarioLogin.Common;
+﻿namespace Resinagem.Common;
 
 public interface IEndpoint
 {

@@ -1,3 +1,20 @@
 ﻿@page "/home"
+@using Presentation.Services
 
+<MudThemeProvider @ref="@_mudThemeProvider" Theme="@_SMTheme" @bind-IsDarkMode="@IsDarkMode" />
+@code {
+    private SMTheme _SMTheme = new SMTheme();
+    private MudThemeProvider? _mudThemeProvider;
 
+    public bool IsDarkMode { get; set; } // Indica se o tema está no modo escuro
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            IsDarkMode = await _mudThemeProvider!.GetSystemPreference();
+            StateHasChanged();
+        }
+
+    }
+}

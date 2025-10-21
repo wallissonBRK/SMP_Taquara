@@ -48,22 +48,13 @@ public partial class SmProduto
     public short? SmPdMatUsuarioCm { get; set; }
 
     /// <summary>
-    /// Status para marcar o progresso da etapa de Resinagem, 3 para produtos a serem resinados e 10 para produtos já resinados.
-    /// </summary>
-    public byte? SmPdStsResina { get; set; }
-
-    /// <summary>
-    /// Data e hora que foi realizado a Resinagem no produto.
-    /// </summary>
-    public DateTime? SmPdDataHoraResina { get; set; }
-
-    /// <summary>
-    /// Matricula do usuario que realizou a Resinagem no produto.
-    /// </summary>
-    public short? SmPdMatUsuarioResina { get; set; }
-
-    /// <summary>
     /// Status para marcar o progresso do teste de Tensão Aplicada, 3 para produtos a serem testados e 10 para produtos aprovados.
     /// </summary>
     public byte? SmPdStsTenAplicada { get; set; }
+
+    public bool? SmPdInspFinalOk { get; set; }
+
+    public DateTime? SmPdDataHoraIf { get; set; }
+
+    public short? SmPdMatUsuIf { get; set; }
 }

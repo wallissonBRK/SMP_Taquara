@@ -1,19 +1,101 @@
-﻿@inherits LayoutComponentBase
-@using Presentation.Components.Models;
-@using MatBlazor
-@inject LoginService LoginService
+﻿@using Presentation.Services
+@using Presentation.Services.Authentication
+@inherits LayoutComponentBase
+@inject IAuthService authService
+@inject NavigationManager Navigation
 
-<div class="page">
-    @if (LoginService.GetLogin().IsLoggingIn)
+<MudThemeProvider @ref="@_mudThemeProvider" Theme="@_SMTheme" @bind-IsDarkMode="@_isDarkMode" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+@if (isLoading)
+{
+    <MudText Class="m-4">Carregando...</MudText>
+}
+else
+{
+    @if (isUserLoggedIn)
     {
-        <div class="sidebar">
-            <NavMenu />
-        </div>
+        <MudLayout>
+            <MudAppBar Color="Color.Primary" Elevation="2">
+                <MudIconButton Icon="@Icons.Material.Filled.Menu"
+                               Color="Color.Inherit"
+                               Edge="Edge.Start"
+                               OnClick="@DrawerToggle" />
+                <MudText Typo="Typo.h6" Class="ml-2">Star Measure</MudText>
+
+                <MudImage Src="Images/ImagemSM2.png"
+                          Alt="Logo Star Measure"
+                          Elevation="25"
+                          Class="rounded-lg header-logo"
+                          Style="width: 30vh; height: auto; position: absolute; right: 0; object-fit: contain; margin-right: 2vh;" />
+            </MudAppBar>
+
+            <MudDrawer @bind-Open="@_drawerOpen"
+                       Anchor="Anchor.Left"
+                       Elevation="1"
+                       Width="240px"
+                       Variant="DrawerVariant.Responsive">
+                <NavMenu />
+            </MudDrawer>
+
+            <MudMainContent>
+                <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="pa-4">
+                    @Body
+                </MudContainer>
+            </MudMainContent>
+        </MudLayout>
     }
-    <main>
-        <article class="content px-4">
-            @Body
-            <MatPortalHost></MatPortalHost>
-        </article>
-    </main>
-</div>
+    else
+    {
+        <MudLayout>
+         <MudMainContent>
+                <MudContainer MaxWidth="MaxWidth.Large" Class="pa-4">
+                    @Body
+                </MudContainer>
+            </MudMainContent>
+        </MudLayout>
+    }
+}
+
+@code {
+    private SMTheme _SMTheme = new SMTheme();
+    private bool _drawerOpen = true;
+    private bool _isDarkMode;
+    private MudThemeProvider? _mudThemeProvider;
+
+    private bool isLoading = true;
+    private bool isUserLoggedIn;
+
+    protected override async Task OnInitializedAsync()
+    {
+        authService.AuthenticationStateChanged += async () => await OnAuthenticationStateChanged();
+        isUserLoggedIn = await authService.IsUserAuthenticated();
+
+        if (!isUserLoggedIn)
+        {
+            await authService.WaitForAuthenticationStateChangedAsync();
+            isUserLoggedIn = await authService.IsUserAuthenticated();
+        }
+
+        isLoading = false;
+    }
+
+    private async Task OnAuthenticationStateChanged()
+    {
+        isUserLoggedIn = await authService.IsUserAuthenticated();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void DrawerToggle() => _drawerOpen = !_drawerOpen;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && _mudThemeProvider is not null)
+        {
+            _isDarkMode = await _mudThemeProvider.GetSystemPreference();
+            StateHasChanged();
+        }
+    }
+}

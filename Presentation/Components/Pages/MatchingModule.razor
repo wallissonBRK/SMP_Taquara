@@ -1,0 +1,310 @@
+﻿@page "/matching"
+@using Microsoft.AspNetCore.Components.Authorization
+@using Presentation.Components.Pages.Dialogs
+@using Presentation.Models.Dto
+@using Presentation.Services
+@using Presentation.Services.Matching
+@using FluentValidation
+@using Newtonsoft.Json
+@using Newtonsoft.Json.Linq
+@using Presentation.Models
+@inject IDialogService DialogService
+@inject IMatchingRequestService _mtRequestService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<MudThemeProvider @ref="@_mudThemeProvider" Theme="@_SMTheme" @bind-IsDarkMode="@IsDarkMode" />
+
+<MudContainer Class="mud-width-full mud-height-full d-flex justify-center align-center" Style="min-height: 85vh; padding: 20px 0;">
+    <MudGrid Justify="Justify.Center" AlignItems="AlignItems.Center">
+        <MudItem xs="12" sm="10" md="8" lg="8" xl="8">
+            <MudCard Class="pa-4">
+                <MudText Typo="Typo.h3" Align="Align.Center">Casamento de Módulos</MudText>
+
+                <MudForm Model="@model" @ref="@form" Validation="@(validationRules.ValidateValue)" ValidationDelay="0">
+                    <MudCardContent>
+                        <MudTextField @bind-Value="model.NroSerie"
+                                      For="@(() => model.NroSerie)"
+                                      Immediate="true"
+                                      Label="Numero de Serie"
+                                      OnKeyDown="HandleKeyDown"
+                                      @ref="NroSerieRef" />
+
+                        @if (!IsModule1Disabled)
+                        {
+                            <MudTextField @bind-Value="model.NroModulo1"
+                                          For="@(() => model.NroModulo1)"
+                                          Immediate="true"
+                                          Label="@Module1Label"
+                                          Disabled="@IsModule1Disabled"
+                                          @ref="NroModulo1Ref"
+                                          OnKeyDown="Mod1KeyDown" />
+                        }
+
+                        @if (!IsModule2Disabled)
+                        {
+                            <MudTextField @bind-Value="model.NroModulo2"
+                                          For="@(() => model.NroModulo2)"
+                                          Immediate="true"
+                                          Label="@Module2Label"
+                                          Disabled="@IsModule2Disabled"
+                                          @ref="NroModulo2Ref"
+                                          OnKeyDown="Mod2KeyDown" />
+                        }
+
+                        @if (!IsModule3Disabled)
+                        {
+                            <MudTextField @bind-Value="model.NroModulo3"
+                                          For="@(() => model.NroModulo3)"
+                                          Immediate="true"
+                                          Label="@Module3Label"
+                                          Disabled="@IsModule3Disabled"
+                                          @ref="NroModulo3Ref"
+                                          OnKeyDown="Mod3KeyDown" />
+                        }
+                    </MudCardContent>
+                </MudForm>
+
+                <MudCardActions>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="ml-2" OnClick="@(async () => await Submit())">Salvar</MudButton>
+                </MudCardActions>
+            </MudCard>
+        </MudItem>
+    </MudGrid>
+</MudContainer>
+
+@code {
+    MatchingModel model = new()
+        {
+            NroSerie = string.Empty,
+            NroModulo1 = string.Empty,
+            NroModulo2 = string.Empty,
+            NroModulo3 = string.Empty,
+            CasModulo = false,
+            MatUsuarioCM = 0
+        };
+    private SMTheme _SMTheme = new SMTheme();
+    private MudThemeProvider? _mudThemeProvider;
+
+    private static bool IsModule1Disabled = true;
+    private static bool IsModule2Disabled = true;
+    private static bool IsModule3Disabled = true;
+
+    List<MudTextField<string>> fields => new() { NroSerieRef!, NroModulo1Ref!, NroModulo2Ref!, NroModulo3Ref! };
+
+    private MudTextField<string>? NroSerieRef { get; set; }
+    private MudTextField<string>? NroModulo1Ref { get; set; }
+    private MudTextField<string>? NroModulo2Ref { get; set; }
+    private MudTextField<string>? NroModulo3Ref { get; set; }
+
+    int currentField = 0;
+
+    private string Module1Label = "Numero do Modulo 1";
+    private string Module2Label = "Numero do Modulo 2";
+    private string Module3Label = "Numero do Modulo 3";
+
+    public bool IsDarkMode { get; set; } // Indica se o tema está no modo escuro
+
+    [Inject] ISnackbar? Snackbar { get; set; }
+
+    MudForm? form;
+
+    MatchingModelFluentValidator validationRules = new();
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") // Verifica se a tecla pressionada é Enter
+        {
+            if (model.NroSerie.StartsWith('T'))
+            {
+                IsModule1Disabled = false;
+                IsModule2Disabled = true;
+                IsModule3Disabled = true;
+
+                Module1Label = "Numero do Nucleo";
+
+                await Task.Delay(100);
+                await fields[1].FocusAsync();
+            }
+
+            if (model.NroSerie.StartsWith('E'))
+            {
+                IsModule1Disabled = false;
+                IsModule2Disabled = false;
+                IsModule3Disabled = false;
+
+                Module1Label = "Numero do Trafo 1";
+                Module2Label = "Numero do Trafo 2";
+                Module3Label = "Numero do Trafo 3";
+
+                await Task.Delay(100);
+                await fields[1].FocusAsync();
+            }
+
+            if (model.NroSerie.StartsWith('0'))
+            {
+                IsModule1Disabled = false;
+                IsModule2Disabled = true;
+                IsModule3Disabled = true;
+
+                Module1Label = "Numero do EPM";
+
+                await Task.Delay(100);
+                await fields[1].FocusAsync();
+            }
+        }
+    }
+
+    private async Task Mod1KeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") // Verifica se a tecla pressionada é Enter
+        {
+            if (IsModule2Disabled)
+            {
+                await Submit();
+                ClearForm();
+
+                await Task.Delay(100);
+
+                await fields[0].FocusAsync();
+            }
+            else
+            {
+                await Task.Delay(100);
+                await fields[2].FocusAsync();
+            }
+        }
+    }
+
+    private async Task Mod2KeyDown(KeyboardEventArgs e)
+    {
+        if (IsModule3Disabled)
+        {
+            await Submit();
+            ClearForm();
+        }
+
+        if (e.Key == "Enter") // Verifica se a tecla pressionada é Enter
+        {
+            await fields[3].FocusAsync();
+        }
+    }
+
+    private async Task Mod3KeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") // Verifica se a tecla pressionada é Enter
+        {
+            await Submit();
+            ClearForm();
+        }
+    }
+
+    private async Task Submit()
+    {
+        await form!.Validate();
+
+        var response = await _mtRequestService.MatchingModule(model);
+
+        if (!response.Success)
+        {
+            Snackbar!.Add("Erro ao casar os modulos");
+            DialogService.Show<SimpleDialog>(response.Message, new DialogOptions
+                {
+                    BackdropClick = false,
+                    CloseOnEscapeKey = true
+                });
+        }
+        else
+        {
+            DialogService.Show<SimpleDialog>("Casamento de modulos realizados com sucesso!", new DialogOptions
+                {
+                    BackdropClick = false,
+                    CloseOnEscapeKey = true
+                });
+        }
+        
+        await fields[0].FocusAsync();
+    }
+
+    private string GetButtonStyle()
+    {
+        return IsDarkMode
+            ? "color: white; border-color: white;"  // Estilo para modo escuro
+            : "color: black; border-color: black;"; // Estilo para modo claro
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            var userId = user.FindFirst("nameid")?.Value;
+            model.MatUsuarioCM = Convert.ToInt32(userId);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            IsDarkMode = await _mudThemeProvider!.GetSystemPreference();
+            StateHasChanged();
+        }
+
+    }
+
+    private async Task ClearForm()
+    {
+        model.NroSerie = string.Empty;
+        model.NroModulo1 = string.Empty;
+        model.NroModulo2 = string.Empty;
+        model.NroModulo3 = string.Empty;
+
+        IsModule1Disabled = true;
+        IsModule2Disabled = true;
+        IsModule3Disabled = true;
+
+        Module1Label = "Numero do Modulo 1";
+        Module2Label = "Numero do Modulo 2";
+        Module3Label = "Numero do Modulo 3";
+
+        currentField = 0;
+
+        // Aguarda um pequeno delay para garantir o foco no primeiro campo
+        await Task.Delay(100);
+
+        // Define o foco no primeiro campo
+        fields[0].FocusAsync();
+    }
+
+    /// <summary>
+    /// A standard AbstractValidator which contains multiple rules and can be shared with the back end API
+    /// </summary>
+    /// <typeparam name="MatchingModel"></typeparam>
+    public class MatchingModelFluentValidator : AbstractValidator<MatchingModel>
+    {
+        public MatchingModelFluentValidator()
+        {
+            RuleFor(x => x.NroSerie)
+                .NotEmpty();
+
+            if (!IsModule1Disabled) RuleFor(x => x.NroModulo1)
+                                   .NotEmpty();
+
+            if (!IsModule2Disabled) RuleFor(x => x.NroModulo2)
+                                   .NotEmpty();
+
+            if (!IsModule3Disabled) RuleFor(x => x.NroModulo3)
+                                   .NotEmpty();
+        }
+
+        public Func<object, string, Task<IEnumerable<string>>> ValidateValue => async (model, propertyName) =>
+        {
+            var result = await ValidateAsync(ValidationContext<MatchingModel>.CreateWithOptions((MatchingModel)model, x => x.IncludeProperties(propertyName)));
+            if (result.IsValid)
+                return Array.Empty<string>();
+            return result.Errors.Select(e => e.ErrorMessage);
+        };
+    }
+}

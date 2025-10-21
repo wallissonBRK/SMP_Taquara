@@ -2,6 +2,7 @@
 @using Presentation.Services.Authentication
 @inherits LayoutComponentBase
 @inject IAuthService authService
+@inject NavigationManager Navigation
 
 <MudThemeProvider @ref="@_mudThemeProvider" Theme="@_SMTheme" @bind-IsDarkMode="@_isDarkMode" />
 <MudPopoverProvider />
@@ -48,9 +49,13 @@ else
     }
     else
     {
-        <MudContainer Class="d-flex justify-center align-center" Style="height: 100vh;">
-            <MudText Typo="Typo.h5">Usuário não autenticado.</MudText>
-        </MudContainer>
+        <MudLayout>
+         <MudMainContent>
+                <MudContainer MaxWidth="MaxWidth.Large" Class="pa-4">
+                    @Body
+                </MudContainer>
+            </MudMainContent>
+        </MudLayout>
     }
 }
 

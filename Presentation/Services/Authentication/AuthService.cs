@@ -7,7 +7,7 @@ namespace Presentation.Services.Authentication;
 public class AuthService : IAuthService
 {
     private readonly HttpClient _httpClient;
-    private const string ApiLoginEndpoint = "http://localhost:5043";
+    private const string ApiLoginEndpoint = "https://localhost:5043";
     private const string TokenKey = "jwt_token";
 
     private TaskCompletionSource<bool> _authStateChanged = new TaskCompletionSource<bool>();
@@ -21,9 +21,13 @@ public class AuthService : IAuthService
         _authStateChanged = new TaskCompletionSource<bool>();
     }
 
-    public async Task<bool> WaitForAuthenticationStateChangedAsync()
+    public async Task<bool> WaitForAuthenticationStateChangedAsync(int timeoutMs = 10000)
     {
-        return await _authStateChanged.Task;
+        var completedTask = await Task.WhenAny(_authStateChanged.Task, Task.Delay(timeoutMs));
+        if (completedTask == _authStateChanged.Task)
+            return await _authStateChanged.Task;
+
+        return false; // timeout
     }
 
     public AuthService(HttpClient httpClient)

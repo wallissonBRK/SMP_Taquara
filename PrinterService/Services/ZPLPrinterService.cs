@@ -9,7 +9,6 @@ public class ZPLPrinterService : IZPLPrinterService
 {
     public async Task<bool> PrintQRCodeAsync(string printerName, List<string> serialNumbers)
     {
-        printerName = "TLP 3844-Z"; // Nome da impressora Zebra
         // Comando para garantir que a impressora está em modo ZPL
         string resetZpl = "^XA^JUS^XZ";  // ZPL reset, coloca a impressora em modo ZPL
 

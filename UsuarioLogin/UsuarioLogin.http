@@ -1,4 +1,4 @@
-@UsuarioLogin_HostAddress = http://localhost:5043
+@UsuarioLogin_HostAddress = https://localhost:5043
 
 GET {{UsuarioLogin_HostAddress}}/weatherforecast/
 Accept: application/json

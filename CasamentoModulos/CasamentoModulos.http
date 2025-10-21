@@ -1,4 +1,4 @@
-@CasamentoModulos_HostAddress = http://localhost:5047
+@CasamentoModulos_HostAddress = https://localhost:5047
 
 GET {{CasamentoModulos_HostAddress}}/weatherforecast/
 Accept: application/json

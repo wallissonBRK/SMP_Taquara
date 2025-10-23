@@ -12,6 +12,6 @@ public class ResinRequestService : IResinRequestService
         _httpClient = httpClient;
     }
 
-    public async Task<RequestResponse> ResinProduct(ResinModel resin) =>
-        await GenericEndpointService.GenericPutEndpointObject(resin, ApiOPEndpoint, _httpClient);
+    public async Task<RequestResponse<ResinModel>> ResinProduct(ResinModel resin) =>
+        await GenericEndpointService.GenericPutEndpointAsync<ResinModel>(resin, ApiOPEndpoint, _httpClient);
 }

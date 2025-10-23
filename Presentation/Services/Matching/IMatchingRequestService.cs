@@ -4,5 +4,5 @@ namespace Presentation.Services.Matching;
 
 public interface IMatchingRequestService
 {
-    Task<RequestResponse> MatchingModule(MatchingModel matching);
+    Task<RequestResponse<MatchingModel>> MatchingModule(MatchingModel matching);
 }

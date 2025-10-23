@@ -33,10 +33,21 @@ public class ExistOPEndpoint : IEndpoint
                 return Results.BadRequest("OP não cadastrada no banco de dados.");
             else
             {
-                return Results.Ok(existOP);
+                var PODto = new ProductionOrderDto()
+                {
+                    Numero = existOP.SmOpNumero,
+                    CodModelo = codModelo,
+                    NomeProduto = model.NomeProduto,
+                    DescricaoModelo = itemOdin.DESCRICAO ?? string.Empty,
+                    QuantPorLote = Convert.ToInt32(existOP.SmOpQtdPorLote),
+                    QuantTotal = Convert.ToInt32(existOP.SmOpQuantidade),
+                    DataCriacao = (DateTime)existOP.SmOpDataHora!
+                };
+
+                return Results.Ok(PODto);
             }
         })
-        .Produces<List<SmOrdemproducao>>(201)
+        .Produces<ProductionOrderDto>(201)
         .Produces(400)
         .WithSummary("Verifica se já existe Ordem de Produção cadastrado no BD.")
         .WithDescription("Este Verifica se já existe Ordem de Produção cadastrado no BD. Se existe retorna OK, se não existir retorna 400.")

@@ -1,5 +1,4 @@
 ﻿using Presentation.Models.Dto;
-using System.Reflection.PortableExecutable;
 
 namespace Presentation.Services.FinalInspect;
 
@@ -13,6 +12,6 @@ public class FinalInspectRequestService : IFinalInspectRequestService
         _httpClient = httpClient;
     }
 
-    public async Task<RequestResponse> FinalInspectProduct(FinalInspectModel product) =>
-        await GenericEndpointService.GenericPutEndpointObject(product, ApiOPEndpoint, _httpClient);
+    public async Task<RequestResponse<FinalInspectModel>> FinalInspectProduct(FinalInspectModel product) =>
+        await GenericEndpointService.GenericPutEndpointAsync<FinalInspectModel>(product, ApiOPEndpoint, _httpClient);
 }

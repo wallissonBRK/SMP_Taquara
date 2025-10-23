@@ -7,7 +7,6 @@ namespace OrdemProducao.Common.ViewModels;
 public class CreateProductionOrderViewModel : Notifiable<Notification>
 {
     public required string Numero { get; set; }
-    public int Frequencia { get; set; }
     public DateTime DataHora { get; set; } = DateTime.Now;
     public int QuantPorLote { get; set; }
     public string NomeProduto { get; set; } = string.Empty;
@@ -22,7 +21,6 @@ public class CreateProductionOrderViewModel : Notifiable<Notification>
         SmOrdemproducao op = new()
         {
             SmOpNumero = Numero.PadLeft(6, '0'),
-            SmOpFrequencia = (ushort?)Frequencia,
             SmOpDataHora = DataHora,
             SmOpQtdPorLote = (byte?)QuantPorLote,
             SmOpMatUsuario = (short?)UsuarioId
@@ -36,6 +34,5 @@ public class CreateProductionOrderViewModel : Notifiable<Notification>
             new Contract<Notification>()
                 .Requires()
                 .IsNotNullOrEmpty(NomeProduto, "NomeProduto", "O Nome do Produto é obrigatório")
-                .IsGreaterThan(Frequencia, 0, "Frequencia", "Frequencia deve ser maior que 0")
                 .IsGreaterThan(QuantPorLote, 0, "QuantPorCaixa", "Quantidade por caixa deve ser maior que 0");
 }

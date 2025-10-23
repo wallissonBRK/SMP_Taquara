@@ -4,5 +4,5 @@ namespace Presentation.Services.Resign;
 
 public interface IResinRequestService
 {
-    Task<RequestResponse> ResinProduct(ResinModel resin);
+    Task<RequestResponse<ResinModel>> ResinProduct(ResinModel resin);
 }

@@ -1,9 +1,7 @@
 ﻿using Newtonsoft.Json;
 using Presentation.Models.Dto;
-using Presentation.Services;
 using System.Net.Http.Headers;
 using System.Text;
-using System.Text.Json;
 
 namespace Presentation.Services.ProductionOrder;
 
@@ -56,20 +54,20 @@ public class OPRequestService : IOPRequestService
         return result;
     }
 
-    public async Task<RequestResponse> CreateLot(LotModel lot) =>
-        await GenericEndpointService.GenericEndpointObject(lot, ApiOPEndpoint + "lot/Create", _httpClient);
+    public async Task<RequestResponse<LotModel>> CreateLot(LotModel lot) =>
+        await GenericEndpointService.GenericEndpointAsync<LotModel>(lot, ApiOPEndpoint + "lot/Create", _httpClient);
 
-    public async Task<RequestResponse> AddProductLot(ProductLot product) =>
-        await GenericEndpointService.GenericPutEndpointObject(product, ApiOPEndpoint + "lot/Add", _httpClient);
+    public async Task<RequestResponse<ProductLot>> AddProductLot(ProductLot product) =>
+        await GenericEndpointService.GenericPutEndpointAsync<ProductLot>(product, ApiOPEndpoint + "lot/Add", _httpClient);
 
-    public async Task<RequestResponse> ExistsOP(OPModel op) =>
-        await GenericEndpointService.GenericEndpointObject(op, ApiOPEndpoint + "op/exists/", _httpClient);
+    public async Task<RequestResponse<OrderModel>> ExistsOP(OPModel op) =>
+        await GenericEndpointService.GenericEndpointAsync<OrderModel>(op, ApiOPEndpoint + "op/exists/", _httpClient);
 
-    public async Task<RequestResponse> ExistsProduct(OPModel op) =>
-        await GenericEndpointService.GenericEndpointObject(op, ApiOPEndpoint + "product/exists/", _httpClient);
+    public async Task<RequestResponse<OPModel>> ExistsProduct(OPModel op) =>
+        await GenericEndpointService.GenericEndpointAsync<OPModel>(op, ApiOPEndpoint + "product/exists/", _httpClient);
 
-    public async Task<RequestResponse> CreateOPOrder(OrderModel OPModel) =>
-        await GenericEndpointService.GenericEndpointObject(OPModel, ApiOPEndpoint + "op/Create", _httpClient);
+    public async Task<RequestResponse<OPModel>> CreateOPOrder(OrderModel OPModel) =>
+        await GenericEndpointService.GenericEndpointAsync<OPModel>(OPModel, ApiOPEndpoint + "op/Create", _httpClient);
 
     private static async Task<List<object>> GenericOPEndpoint(string NroOP, string UrlEndpoint)
     {

@@ -44,15 +44,28 @@
                             </MudStack>
                         </MudStack>
 
-                        <MudTextField @bind-Value="model.Frequencia"
-                                      For="@(() => model.Frequencia)"
-                                      Immediate="true"
-                                      Label="Frequencia" />
-
                         <MudTextField @bind-Value="model.QuantPorLote"
                                       For="@(() => model.QuantPorLote)"
                                       Immediate="true"
                                       Label="Quantidade Por Lote" />
+
+                        <MudTextField @bind-Value="model.QuantTotal"
+                                      For="@(() => model.QuantTotal)"
+                                      Immediate="true"
+                                      ReadOnly="true"
+                                      Label="Quantidade Total"/>
+
+                        <MudTextField @bind-Value="model.CodModelo"
+                                      For="@(() => model.CodModelo)"
+                                      Immediate="true"
+                                      ReadOnly="true"
+                                      Label="Cod Modelo" />
+
+                        <MudTextField @bind-Value="model.DescricaoModelo"
+                                      For="@(() => model.DescricaoModelo)"
+                                      Immediate="true"
+                                      ReadOnly="true"
+                                      Label="Descrição Modelo" />
                     </MudCardContent>
                 </MudForm>
 
@@ -82,8 +95,13 @@
         {
             Numero = string.Empty,
             NomeProduto = string.Empty,
-            Frequencia = 0,
-            QuantPorLote = 0
+            QuantPorLote = 0,
+            QuantTotal = 0, 
+            CodModelo = string.Empty,
+            DescricaoModelo = string.Empty,
+            DataHora = DateTime.Now,
+            OPFinalizada = false,
+            MatUsuario = 0
         };
 
     OPModel? opModel;
@@ -145,6 +163,10 @@
         else
         {
             Snackbar!.Add("OP já existe");
+
+            model = existsOp.Data!;
+            isOpCreated = true;
+
             return;
         }
 
@@ -458,8 +480,10 @@
     {
         model.Numero = string.Empty;
         model.NomeProduto = string.Empty;
-        model.Frequencia = 0;
+        model.QuantTotal = 0;
         model.QuantPorLote = 0;
+        model.CodModelo = string.Empty;
+        model.DescricaoModelo = string.Empty;
     }
 
     protected override async Task OnInitializedAsync()
@@ -499,11 +523,17 @@
             RuleFor(x => x.NomeProduto)
                 .NotEmpty();
 
-            RuleFor(x => x.Frequencia)
-                .GreaterThan(0);
+            // RuleFor(x => x.QuantTotal)
+            //     .GreaterThan(0);
 
             RuleFor(x => x.QuantPorLote)
                 .GreaterThan(0);
+
+            // RuleFor(x => x.CodModelo)
+            //     .NotEmpty();
+
+            // RuleFor(x => x.DescricaoModelo)
+            //     .NotEmpty();
         }
 
         public Func<object, string, Task<IEnumerable<string>>> ValidateValue => async (model, propertyName) =>

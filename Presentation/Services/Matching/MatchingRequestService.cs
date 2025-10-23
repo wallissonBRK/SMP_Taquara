@@ -12,6 +12,6 @@ public class MatchingRequestService : IMatchingRequestService
         _httpClient = httpClient;
     }
 
-    public async Task<RequestResponse> MatchingModule(MatchingModel matching) =>
-        await GenericEndpointService.GenericMatchingEndpoint(matching, ApiOPEndpoint, _httpClient, matching.NroSerie);
+    public async Task<RequestResponse<MatchingModel>> MatchingModule(MatchingModel matching) =>
+        await GenericEndpointService.GenericMatchingEndpointAsync<MatchingModel>(matching, ApiOPEndpoint, _httpClient, matching.NroSerie);
 }

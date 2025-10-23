@@ -1,13 +1,13 @@
 ﻿using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.Logging;
 using MudBlazor.Services;
-using Presentation.Services;
 using Presentation.Services.Authentication;
 using Presentation.Services.FinalInspect;
 using Presentation.Services.Matching;
 using Presentation.Services.Printer;
 using Presentation.Services.ProductionOrder;
 using Presentation.Services.Resign;
+using Presentation.Services.Status;
 
 namespace Presentation;
 
@@ -43,6 +43,8 @@ public static class MauiProgram
         builder.Services.AddScoped<IResinRequestService, ResinRequestService>();
         builder.Services.AddScoped<IFinalInspectRequestService, FinalInspectRequestService>();
         builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthenticationStateProvider>();
+        builder.Services.AddScoped<IStatusRequestService, StatusRequestService>();
+
         // Registro do HttpClient com BaseAddress
         builder.Services.AddScoped<HttpClient>();
 

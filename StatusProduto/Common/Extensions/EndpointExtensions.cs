@@ -16,7 +16,7 @@ public static class EndpointExtensions
             .WithDescription("Este endpoint serve para verificar se a API está funcional. Se aa API estiver funcional, retorna 200.")
             .RequireAuthorization();
 
-        endpoints.MapGroup("/v1/productstatus")
+        endpoints.MapGroup("/v1/product-status")
             .WithTags("Product")
             //.RequireAuthorization()
             .MapEndpoint<ProductStatusEndpoint>();

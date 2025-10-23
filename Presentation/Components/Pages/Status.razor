@@ -1,5 +1,95 @@
-﻿<h3>Status</h3>
+﻿@page "/status"
+@using Microsoft.AspNetCore.Components.Authorization
+@using Presentation.Components.Pages.Dialogs
+@using Presentation.Models.Dto
+@using Presentation.Services
+@using Presentation.Services.Status
+@inject IStatusRequestService _statusService
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<MudThemeProvider @ref="_mudThemeProvider" Theme="_SMTheme" @bind-IsDarkMode="IsDarkMode" />
+
+<MudContainer Class="mud-width-full mud-height-full d-flex justify-center align-center"
+              Style="min-height: 85vh; padding: 20px 0;">
+    <MudGrid Justify="Justify.Center" AlignItems="AlignItems.Center">
+        <MudItem xs="12" sm="10" md="8" lg="6">
+            <MudCard Class="pa-4">
+                <MudText Typo="Typo.h4" Align="Align.Center" Class="mb-2">Consultar Status do Produto</MudText>
+
+                <MudForm Model="@model" @ref="form">
+                    <MudCardContent>
+                        <MudTextField @bind-Value="model.SerialNumber"
+                                      Label="Número de Série"
+                                      Variant="Variant.Outlined"
+                                      Immediate="true"
+                                      OnKeyDown="HandleKeyDown"
+                                      @ref="SerialNumberRef" />
+                    </MudCardContent>
+
+                    <MudCardActions Class="d-flex justify-center">
+                        <MudButton Variant="Variant.Filled"
+                                   Color="Color.Primary"
+                                   OnClick="Submit">Pesquisar</MudButton>
+                    </MudCardActions>
+                </MudForm>
+            </MudCard>
+        </MudItem>
+    </MudGrid>
+</MudContainer>
 
 @code {
+    private SMTheme _SMTheme = new();
+    private MudThemeProvider? _mudThemeProvider;
+    public bool IsDarkMode { get; set; }
 
+    private MudForm? form;
+    private MudTextField<string>? SerialNumberRef;
+    private StatusProductModel model = new() { SerialNumber = string.Empty };
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await Submit();
+        }
+    }
+
+    private async Task Submit()
+    {
+        await form!.Validate();
+
+        if (string.IsNullOrWhiteSpace(model.SerialNumber))
+        {
+            Snackbar.Add("Informe o número de série.", Severity.Warning);
+            return;
+        }
+
+        var response = await _statusService.StatusProduct(model);
+
+        if (!response.Success)
+        {
+            DialogService.Show<SimpleDialog>(
+                $"Erro: {response.Message}",
+                new DialogOptions { CloseOnEscapeKey = true }
+            );
+        }
+        else
+        {
+            DialogService.Show<SimpleDialog>(
+                $"Status recebido com sucesso!\n\n{response.Data}",
+                new DialogOptions { CloseOnEscapeKey = true }
+            );
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            IsDarkMode = await _mudThemeProvider!.GetSystemPreference();
+            StateHasChanged();
+        }
+    }
 }

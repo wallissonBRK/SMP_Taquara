@@ -8,6 +8,42 @@ namespace Presentation.Services;
 
 public static class GenericEndpointService
 {
+    public static async Task<RequestResponse> GenericGetEndpoint(string url, HttpClient httpClient)
+    {
+        var requestResponse = new RequestResponse();
+        var token = await SecureStorage.Default.GetAsync("jwt_token");
+        if (string.IsNullOrEmpty(token))
+        {
+            requestResponse.Message = "Token JWT não encontrado.";
+            return requestResponse;
+        }
+        httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        try
+        {
+            // Faz a requisição GET
+            var response = await httpClient.GetAsync(url);
+
+            if (response.IsSuccessStatusCode)
+            {
+                requestResponse.Success = true;
+                requestResponse.Data = await response.Content.ReadAsStringAsync();
+                requestResponse.Message = "Requisição bem-sucedida.";
+            }
+            else
+            {
+                requestResponse.Message = $"Erro {response.StatusCode}";
+                requestResponse.Data = await response.Content.ReadAsStringAsync();
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            requestResponse.Message = ex.Message;
+        }
+
+        return requestResponse;
+    }
+
     public static async Task<RequestResponse> GenericEndpointObject(Object obj, string UrlEndpoint, HttpClient httpClient)
     {
         var requestResponse = new RequestResponse();

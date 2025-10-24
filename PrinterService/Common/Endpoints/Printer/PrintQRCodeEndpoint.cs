@@ -73,7 +73,7 @@ public class PrintQRCodeEndpoint : IEndpoint
         foreach (var lote in lotes)
         {
             // Imprimir os QR Codes
-            var sucesso = await printerService.PrintQRCodeAsync(printerName, lote);
+            var sucesso = await printerService.PrintQRCodeAsync("ZD220", lote);
             if (!sucesso)
             {
                 return Results.BadRequest("Erro ao imprimir o lote.");

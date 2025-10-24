@@ -30,6 +30,6 @@ public class PrinterService : IPrinterService
     }
 
     public Task ProductsPrintedAsync(PrintedModel model) 
-        => GenericEndpointService.GenericPutEndpointObject(model, ApiOPEndpoint + "/printed", _httpClient);
+        => GenericEndpointService.GenericPutEndpointAsync<PrintedModel>(model, ApiOPEndpoint + "/printed", _httpClient);
 
 }

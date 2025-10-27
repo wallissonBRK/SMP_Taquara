@@ -1,5 +1,6 @@
 ﻿using BinaryKits.Zpl.Label.Elements;
 using System.Drawing.Printing;
+using System.Reflection.Emit;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -13,34 +14,37 @@ public class ZPLPrinterService : IZPLPrinterService
         string resetZpl = "^XA^JUS^XZ";  // ZPL reset, coloca a impressora em modo ZPL
 
         // Comando ZPL para configurar a etiqueta com QR Code
+
         string zpl = $@"
-                    ^XA
-                    ^MMT
-                    ^PW1004
-                    ^LL0200
-                    ^LS0
+                        CT~~CD,~CC^~CT~
+                        ^XA~TA000~JSN^LT0^MNW^MTT^PON^PMN^LH0,0^JMA^PR4,4~SD25^JUS^LRN^CI0^XZ
+                        ^XA
+                        ^MMT
+                        ^PW719
+                        ^LL0080
+                        ^LS0
 
-                    ^FO10,6^BQN,2,4^FDQA, {serialNumbers[0]}^FS
-                    ^FO0,105^A0,20,20^FD{serialNumbers[0]}^FS 
+                        ^FT49,80^BQN,2,3^FDQA,{serialNumbers[0]}^FS
+                        ^FO30,73^A0,14,14^FD{serialNumbers[0]}^FS
 
-                    ^FO180,6^BQN,2,4^FDQA, {serialNumbers[1]}^FS
-                    ^FO160,105^A0,20,20^FD{serialNumbers[1]}^FS  
+                        ^FT169,80^BQN,2,3^FDQA,{serialNumbers[1]}^FS
+                        ^FO150,73^A0,14,14^FD{serialNumbers[1]}^FS
 
-                    ^FO350,6^BQN,2,4^FDQA, {serialNumbers[2]}^FS
-                    ^FO330,105^A0,20,20^FD{serialNumbers[2]}^FS  
+                        ^FT289,80^BQN,2,3^FDQA,{serialNumbers[2]}^FS
+                        ^FO270,73^A0,14,14^FD{serialNumbers[2]}^FS
 
-                    ^FO540,6^BQN,2,4^FDQA, {serialNumbers[3]}^FS
-                    ^FO520,105^A0,20,20^FD{serialNumbers[3]}^FS  
+                        ^FT409,80^BQN,2,3^FDQA,{serialNumbers[3]}^FS
+                        ^FO390,73^A0,14,14^FD{serialNumbers[3]}^FS
 
-                    ^FO720,6^BQN,2,4^FDQA, {serialNumbers[4]}^FS
-                    ^FO700,105^A0,20,20^FD{serialNumbers[4]}^FS  
+                        ^FT529,80^BQN,2,3^FDQA,{serialNumbers[4]}^FS
+                        ^FO510,73^A0,14,14^FD{serialNumbers[4]}^FS
 
-                    ^FO890,6^BQN,2,4^FDQA, {serialNumbers[5]}^FS
-                    ^FO870,105^A0,20,20^FD{serialNumbers[5]}^FS  
+                        ^FT648,80^BQN,2,3^FDQA,{serialNumbers[5]}^FS
+                        ^FO630,73^A0,14,14^FD{serialNumbers[5]}^FS
 
-                    ^PQ1,0,1,Y
-                    ^XZ";
-        
+                        ^PQ1,0,1,Y
+                        ^XZ";
+
         // Seleciona a impressora Zebra
         string selectedPrinter = SelectZebraPrinter(printerName);
 
@@ -51,10 +55,10 @@ public class ZPLPrinterService : IZPLPrinterService
         }
 
         // Envia o comando de reset para a impressora
-        await SendZPLToPrinterAsync(resetZpl, selectedPrinter);
+        await SendZPLToNetworkPrinterAsync(resetZpl, selectedPrinter);
 
         // Envia o ZPL com o QR Code
-        await SendZPLToPrinterAsync(zpl, selectedPrinter);
+        await SendZPLToNetworkPrinterAsync(zpl, selectedPrinter);
 
         return true;
     }
@@ -105,16 +109,18 @@ public class ZPLPrinterService : IZPLPrinterService
         public string pDataType;
     }
 
-    public static async Task SendZPLToPrinterAsync(string zpl, string printerName)
+    public static async Task SendZPLToNetworkPrinterAsync(string zpl, string printerName)
     {
         IntPtr hPrinter = IntPtr.Zero;
         try
         {
+            // Abra a impressora pelo nome da rede (\\Servidor\NomeImpressora)
             if (!OpenPrinter(printerName, out hPrinter, IntPtr.Zero))
             {
                 throw new InvalidOperationException("Não foi possível acessar a impressora especificada.");
             }
 
+            // Configuração do documento de impressão
             var docInfo = new DOCINFOA
             {
                 pDocName = "ZPL Print Job",
@@ -128,8 +134,10 @@ public class ZPLPrinterService : IZPLPrinterService
 
             await Task.Run(() =>
             {
+                // Enviar os dados ZPL para a impressora
                 var zplBytes = Encoding.UTF8.GetBytes(zpl);
                 var unmanagedPointer = Marshal.AllocHGlobal(zplBytes.Length);
+
                 try
                 {
                     Marshal.Copy(zplBytes, 0, unmanagedPointer, zplBytes.Length);

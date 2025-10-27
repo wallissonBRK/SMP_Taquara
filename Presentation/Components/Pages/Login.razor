@@ -15,8 +15,8 @@
             <MudCard>
                 <MudCardContent>
                     <MudInputLabel Variant="Variant.Text" Class="centered-label" Style="font: bold">Login</MudInputLabel>
-                    <MudTextField @bind-Value="Username" Label="Username" Variant="Variant.Outlined" Margin="Margin.Dense" AutoFocus="true"></MudTextField>
-                    <MudTextField @bind-Value="Password" Label="Password" Variant="Variant.Outlined" InputType="@PasswordInput" Adornment="Adornment.End" AdornmentIcon="@PasswordInputIcon" OnAdornmentClick="ButtonTestclick" AdornmentAriaLabel="Show Password" />
+                    <MudTextField @bind-Value="Username" Label="Username" Variant="Variant.Outlined" Margin="Margin.Dense" AutoFocus="true" OnKeyDown="UserKeyDown" @ref="UserRef"></MudTextField>
+                    <MudTextField @bind-Value="Password" Label="Password" Variant="Variant.Outlined" InputType="@PasswordInput" Adornment="Adornment.End" OnKeyDown="PasswordKeyDown" @ref="PasswordRef" AdornmentIcon="@PasswordInputIcon" OnAdornmentClick="ButtonTestclick" AdornmentAriaLabel="Show Password" />
                     <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@LoginClick">Entrar</MudButton>
                 </MudCardContent>
             </MudCard>
@@ -37,6 +37,33 @@ else
     string PasswordInputIcon = Icons.Material.Filled.VisibilityOff;
 
     private bool isUserLoggedIn;
+
+    List<MudTextField<string>> fields => new() { UserRef!, PasswordRef! };
+
+    private MudTextField<string>? UserRef { get; set; }
+    private MudTextField<string>? PasswordRef { get; set; }
+
+    private async Task UserKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") // Verifica se a tecla pressionada é Enter
+        {
+            await Task.Delay(100);
+
+            await fields[1].FocusAsync();
+        }
+    }
+
+    private async Task PasswordKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") // Verifica se a tecla pressionada é Enter
+        {
+            await Task.Delay(100);
+
+            await fields[0].FocusAsync();
+
+            await LoginClick();
+        }
+    }
 
     void ButtonTestclick()
     {

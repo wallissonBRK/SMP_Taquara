@@ -36,7 +36,7 @@ public class CreateLotEndpoint : IEndpoint
                                  SmLtQuantidade = (short?)(i == numeroDeLotes + 1 && resto > 0
                                      ? resto // Último lote com o restante
                                      : lote.Quantity),
-                                 SmLtNroOp = lote.NroOP,
+                                 SmLtNroOp = lote.NroOP.PadLeft(6, '0'),
                                  SmLtProduto = product ? "PRODUTO" : lote.ProductName,
                                  SmLtNroLoteOdin = itemOdin.LOTE,
                                  SmLtMatUsuario = (short?)lote.MatUsuario,

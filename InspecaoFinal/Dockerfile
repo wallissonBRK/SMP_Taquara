@@ -9,17 +9,17 @@ EXPOSE 8081
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["MontagemEPM/MontagemEPM.csproj", "MontagemEPM/"]
-RUN dotnet restore "./MontagemEPM/MontagemEPM.csproj"
+COPY ["InspecaoFinal/InspecaoFinal.csproj", "InspecaoFinal/"]
+RUN dotnet restore "./InspecaoFinal/InspecaoFinal.csproj"
 COPY . .
-WORKDIR "/src/MontagemEPM"
-RUN dotnet build "./MontagemEPM.csproj" -c $BUILD_CONFIGURATION -o /app/build
+WORKDIR "/src/InspecaoFinal"
+RUN dotnet build "./InspecaoFinal.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./MontagemEPM.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "./InspecaoFinal.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "MontagemEPM.dll"]
+ENTRYPOINT ["dotnet", "InspecaoFinal.dll"]

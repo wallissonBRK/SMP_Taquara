@@ -42,6 +42,7 @@ public static class MauiProgram
         builder.Services.AddScoped<IMatchingRequestService, MatchingRequestService>();
         builder.Services.AddScoped<IResinRequestService, ResinRequestService>();
         builder.Services.AddScoped<IFinalInspectRequestService, FinalInspectRequestService>();
+        builder.Services.AddScoped<IZPLPrinterService, ZPLPrinterService>();
         builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthenticationStateProvider>();
         // Registro do HttpClient com BaseAddress
         builder.Services.AddScoped<HttpClient>();

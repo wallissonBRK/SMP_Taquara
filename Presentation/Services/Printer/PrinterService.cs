@@ -1,4 +1,4 @@
-﻿using Presentation.Models.Dto;
+using Presentation.Models.Dto;
 using System.Drawing.Printing;
 using System.Runtime.Versioning;
 
@@ -14,13 +14,22 @@ public class PrinterService : IPrinterService
         _httpClient = httpClient;
     }
 
-    public Task PrintQRCodeAsync(PrinterDto model, string printerName)
-        => GenericEndpointService.GenericEndpointPrinter(model, printerName, ApiOPEndpoint + "/printer", _httpClient);
-
+    public async Task<BatchModel> PrintQRCodeAsync(PrinterDto model)
+    {
+        var result = await GenericEndpointService.GenericBatchEndpoint(model, ApiOPEndpoint + "/printer", _httpClient);
+        return result ?? new BatchModel();
+    }
+    
     [SupportedOSPlatform("windows")]
     public List<string> GetPrinters()
     {
-        // Retorna a lista de impressoras instaladas no Windows
-        return PrinterSettings.InstalledPrinters.Cast<string>().ToList();
+        // Obtém a lista de impressoras instaladas
+        var printerList = PrinterSettings.InstalledPrinters.Cast<string>().ToList();
+
+        return printerList! ?? new List<string>();
     }
+
+    public Task ProductsPrintedAsync(PrintedModel model) 
+        => GenericEndpointService.GenericPutEndpointAsync<PrintedModel>(model, ApiOPEndpoint + "/printed", _httpClient);
+
 }

@@ -22,5 +22,4 @@ RUN dotnet publish "./CasamentoModulos.csproj" -c $BUILD_CONFIGURATION -o /app/p
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-COPY ../localhost.pfx /app/localhost.pfx
 ENTRYPOINT ["dotnet", "CasamentoModulos.dll"]

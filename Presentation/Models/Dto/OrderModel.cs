@@ -7,17 +7,25 @@ public class OrderModel
     [JsonPropertyName("numero")]
     public string Numero { get; set; } = string.Empty;
 
-    [JsonPropertyName("frequencia")]
-    public int Frequencia { get; set; }
-
-    [JsonPropertyName("dataHora")]
-    public DateTime DataHora { get; set; } = DateTime.Now;
+    [JsonPropertyName("nomeProduto")]
+    public string NomeProduto { get; set; } = string.Empty;
 
     [JsonPropertyName("quantPorLote")]
     public int QuantPorLote { get; set; }
 
-    [JsonPropertyName("nomeProduto")]
-    public string NomeProduto { get; set; } = string.Empty;
-    [JsonPropertyName("matUsuario")]
+    [JsonPropertyName("quantTotal")]
+    public int QuantTotal { get; set; }
+
+    [JsonPropertyName("codModelo")]
+    public string CodModelo { get; set; } = string.Empty;
+
+    [JsonPropertyName("descricaoModelo")]
+    public string DescricaoModelo { get; set; } = string.Empty;
+
+    [JsonPropertyName("dataCriacao")]
+    public DateTime DataHora { get; set; }
+
+    [JsonPropertyName("oPFinalizada")]
+    public bool OPFinalizada { get; set; }
     public int MatUsuario { get; set; }
 }

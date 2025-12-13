@@ -7,7 +7,7 @@ namespace Presentation.Services.Printer;
 public class PrinterService : IPrinterService
 {
     private readonly HttpClient _httpClient;
-    private const string ApiOPEndpoint = "https://localhost:5109/v1";
+    private const string ApiOPEndpoint = "http://192.168.55.54:8084/v1/";
 
     public PrinterService(HttpClient httpClient)
     {

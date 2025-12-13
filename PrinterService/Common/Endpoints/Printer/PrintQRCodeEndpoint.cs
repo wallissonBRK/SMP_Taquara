@@ -80,7 +80,7 @@ public class PrintQRCodeEndpoint : IEndpoint
             }
 
             // Requisição ao endpoint de atualização
-            var response = await httpClient.PutAsJsonAsync("https://localhost:5109/v1/printer", new PrintedModel
+            var response = await httpClient.PutAsJsonAsync("http://192.168.55.54:8084/v1/printed", new PrintedModel
             {
                 ProductName = model.ProductName,
                 SerialNumbers = lote,
